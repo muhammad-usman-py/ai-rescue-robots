@@ -1,0 +1,13 @@
+/build/
+/out/
+/rescue_sim
+/.vs/
+*.user
+*.suo
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+/output/*
+!/output/README.md

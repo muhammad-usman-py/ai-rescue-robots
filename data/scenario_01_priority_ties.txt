@@ -1,0 +1,36 @@
+# AI Rescue Robots - Phase 1 working scenario
+SCENARIO priority_ties
+PARAM max_steps 30
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 5
+1 Command_Center COMMAND
+2 Building_A BUILDING
+3 Building_B BUILDING
+4 Charging_A CHARGING
+5 Building_C BUILDING
+
+CONNECTIONS 5
+1 1 2 2 OPEN
+2 1 3 2 OPEN
+3 2 4 2 OPEN
+4 3 4 2 OPEN
+5 1 5 3 OPEN
+
+ROBOTS 3
+1 1 GENERAL 30 30
+2 4 GENERAL 30 30
+3 4 MEDICAL 30 30
+
+REQUESTS 4
+1 0 2 MEDICAL 5 2
+2 0 3 FIRE 5 2
+3 0 5 SUPPLY 2 1
+4 4 2 SEARCH 4 1
+
+EVENTS 0
+
+END

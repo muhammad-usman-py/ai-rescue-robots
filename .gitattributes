@@ -1,0 +1,8 @@
+* text=auto
+*.cpp text eol=lf
+*.h text eol=lf
+*.md text eol=lf
+# Keep submitted scenario bytes unchanged, including original line endings.
+data/*.txt -text
+*.pdf binary
+*.docx binary

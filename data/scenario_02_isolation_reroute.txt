@@ -1,0 +1,38 @@
+# AI Rescue Robots - Phase 1 working scenario
+SCENARIO isolation_reroute
+PARAM max_steps 35
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 6
+1 Command_Center COMMAND
+2 Junction_A JUNCTION
+3 Isolated_Building BUILDING
+4 Building_B BUILDING
+5 Charging_A CHARGING
+6 Junction_B JUNCTION
+
+CONNECTIONS 7
+1 1 2 1 OPEN
+2 2 3 2 BLOCKED
+3 2 4 2 OPEN
+4 1 6 3 OPEN
+5 6 4 3 OPEN
+6 4 5 1 OPEN
+7 3 5 2 BLOCKED
+
+ROBOTS 1
+1 1 GENERAL 40 40
+
+REQUESTS 2
+1 0 3 MEDICAL 5 2
+2 0 4 SEARCH 4 2
+
+EVENTS 3
+2 BLOCK 3
+5 UNBLOCK 2
+8 UNBLOCK 3
+
+END
