@@ -1,0 +1,7 @@
+Platform: Linux x86_64
+CPU reported by host: AMD EPYC 9V74 80-Core Processor
+Compiler: g++ (Debian 14.2.0-19) 14.2.0
+Build: -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror
+Five sequential logged runs per scenario; median/min/max of simulation-loop seconds.
+Includes tick invariant checks and event-log I/O; excludes parsing, final summary/state writes.
+Shared virtualized host; timings are illustrative, not a controlled hardware comparison.

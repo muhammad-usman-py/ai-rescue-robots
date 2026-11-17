@@ -1,0 +1,21 @@
+NEXT_TICK 35 / 35
+LOCATIONS 6
+1 Command_Center COMMAND
+2 Junction_A JUNCTION
+3 Isolated_Building BUILDING
+4 Building_B BUILDING
+5 Charging_A CHARGING UP
+6 Junction_B JUNCTION
+CONNECTIONS 7
+1 1 2 1 OPEN
+2 2 3 2 OPEN
+3 2 4 2 OPEN
+4 1 6 3 OPEN
+5 6 4 3 OPEN
+6 4 5 1 OPEN
+7 3 5 2 BLOCKED
+ROBOTS 1
+1 AVAILABLE location=5 battery=40/40 request=-1 road=-1 remaining_edge_cost=0
+REQUESTS 2
+1 COMPLETED urgency=5 robot=-1 work_remaining=0
+2 COMPLETED urgency=4 robot=-1 work_remaining=0

@@ -1,79 +1,105 @@
-# Design baseline and decisions
+# Implemented simulation policies
 
-The submitted Phase 1 report is the baseline, not proof of implementation.
-Instructor feedback has not been supplied. Record justified changes here before
-coding dependent behavior.
+This document resolves the starter's open decisions. The Phase 1 data structures
+and tick order are retained; the details below are the implemented policy.
 
-## Submitted rules
+## Tick order and horizon
 
-- Weighted, undirected graph; two neighbor nodes reference one road record.
-- Exact-size manual arrays from section counts; linear external-ID resolution
-  while loading. Never assume IDs are consecutive.
-- Five linked FIFO queues, urgency 5 down to 1. Queue-entry time then file order
-  determines ties. A pending urgency change removes/re-enqueues at the new tail.
-  An unreachable head must not prevent later eligible requests being considered.
-- Candidate robots must be online, idle, capable and energy-feasible. Choose
-  minimum route cost, then lowest robot ID. GENERAL handles every category.
-- Array-based Dijkstra: O(V^2 + E) per search, O(V) workspace. Cache only while
-  positions/graph state remain valid. Phase 1's dispatch estimate excludes extra
-  charger-reserve searches; include those in the final complexity analysis.
-- Tick order: events in file order; new requests in file order; existing travel,
-  work and charging; dispatch; chronological recording. Record each action when
-  it occurs and finish the tick with a snapshot if needed. New assignments first
-  act on the following tick.
-- A blocked road cannot be newly entered; an already-started crossing may finish.
-  Reroute from a vertex; release unreachable assignments back to pending.
-- Crossing cost c at speed s takes ceil(c/s) ticks and consumes c times movement
-  energy rate in total. Work consumes duration times work energy rate.
-- Assignment needs energy for the task route, work, and a valid route to an
-  operating charger. Recheck when roads/stations change. Charging is capped at
-  capacity; station downtime stops charging, not road traversal.
-- Offline robots pause and release their request; keep position/partial-edge
-  progress. Online recovery must not revive a stale request assignment.
-- At the horizon, unfinished requests count as remaining, not silently failed.
-- Response time: first arrival at request location minus report time. Utilization
-  includes travel/work/charging ticks divided by online ticks (as Phase 1 defines).
+Ticks run from 0 through max_steps-1, including idle ticks. Scheduled events are
+processed first, then request arrivals, then existing robot actions in robot file
+order, then dispatch, then idle-robot charger planning, invariant checks and a
+TICK_END row. Stable time-index arrays preserve original file order on time ties.
+Unsorted input records are accepted. No look-ahead at future events is used.
 
-## Implementation details still to agree
+New assignments first act on the next tick. Travelling robots can finish one road
+per tick at most; unused speed is not carried into a second road. Arrival consumes
+the movement action, so rescue/charging begins the following tick. A same-location
+assignment uses its next tick to enter IN_PROGRESS, then starts work one tick later.
+The full horizon is always executed. Unfinished work is remaining, not failed.
 
-These are not silently settled by the starter:
+## Dispatch and queues
 
-1. Horizon convention: recommended ticks 0 through max_steps-1, no early stop
-   while future events/requests exist. Document accepted time bounds accordingly.
-2. Stable time-index arrays: inputs need not be globally time-sorted. Preserve
-   record arrays in file order and stably order auxiliary indexes by time/file
-   order before using cursors. Do not drop out-of-order records.
-3. Equal-cost paths and equally near chargers: define explicit ID-based ties.
-4. Partial-edge energy: recommended charge min(speed, remaining edge cost) times
-   rate each tick, no leftover movement spilling into another edge that tick.
-   Count actual progress, not whole-road cost when travel has not finished.
-5. A robot arriving at a vertex must not also perform a full work or charging
-   action that tick. Define same-location assignment start timing too.
-6. After offline interruption, decide whether completed work steps are retained.
-   Keep first-arrival time stable for response metrics, regardless of reassignment.
-7. If station outages or closures invalidate the battery reserve mid-task, define
-   safe wait/return/release behavior; never let energy fall below zero.
-8. Clarify idempotent events (e.g. setting the same urgency), urgency updates
-   before report time and during assignment, and exhausted/stranded robots.
-9. Define active-work counters, conflict-count frequency, reassignment counts
-   and zero-denominator metrics consistently. Keep runtime out of event logs.
-10. Starter names use 128-byte character arrays. Bound reads and reject oversized
-    names explicitly, or replace with a student-owned dynamic character buffer.
+Pending work uses five manually linked FIFO queues, scanned from urgency 5 to 1.
+Within each queue, insertion order is authoritative. Unreachable or infeasible
+requests do not block requests behind them. Pending urgency changes remove a
+request from its old queue and append it to the new one. A no-op urgency change
+keeps its position. Releases append to the tail of the request's current level.
+Future urgency changes apply before arrival; assigned requests retain their
+assignment; completed requests ignore urgency updates.
 
-## Ownership and invariants
+Candidates must be AVAILABLE, capable, reachable and able to pay for travel,
+remaining work and a route from the task to a currently operating charger.
+GENERAL serves any category. Minimum route cost wins; equal cost uses the smallest
+external robot ID, regardless of file order. Each robot/request has one owner.
+A conflict is counted once per successful dispatch decision with multiple eligible
+robots. A reassignment is every assignment after a request's first assignment.
 
-Scenario owns entity arrays; Environment owns its arrays and adjacency nodes;
-PendingQueue owns queue nodes only. Future path buffers need an explicit owner
-and destructor. Initialize pointer arrays before allocation can partially fail;
-validate counts and allocation limits before allocating. Do not copy owning
-classes. A failed parse must clean up safely and never start simulation.
+## Routes and resources
 
-One robot per request and one request per robot. Each pending request is in
-exactly one queue. Completion happens once. Battery is within capacity, offline
-robots never act, and every movement uses a valid road under the crossing rule.
+Roads are undirected and positive-weighted. Two adjacency nodes reference the same
+road record. Dijkstra uses exact-size distance, predecessor and visited arrays.
+Minimum-distance vertex ties use smallest external location ID; equal-cost
+predecessors use smallest road ID. Multi-source Dijkstra calculates the closest
+operating charger and reserve distance for every vertex, with station ID ties.
 
-## Alternatives retained for the report
+A robot cannot newly enter a blocked road. A road already entered can be finished
+after closure. Road and charger changes increment an environment revision. Task
+routes and reserve energy are rechecked at vertices; changed revisions trigger
+Dijkstra and a REROUTE record. If the route or reserve becomes infeasible, release
+the task to pending without discarding completed work. Changes while mid-edge
+are handled after finishing that crossing. An arrival may enter IN_PROGRESS before
+a fresh next-tick reserve check, but no infeasible work action is performed.
 
-Compare adjacency matrix versus lists, heap versus array Dijkstra, priority heap
-versus five FIFO queues, and balanced trees versus linear load-time ID lookup.
-Use measured stress evidence before introducing extra algorithmic complexity.
+A road of cost c at speed s takes ceil(c/s) ticks and consumes exactly c times the
+movement rate, up to floating-point round-off. Explicit remaining tick counts avoid
+extra ticks caused by repeated decimal subtraction; the final crossing tick uses
+the remaining cost. Costs are doubles; a 1e-8 tolerance handles resource round-off.
+Work consumes one work-rate unit per work tick. Battery never goes below zero or
+above capacity; actual consumption and recharged energy are tracked separately.
+
+After dispatch, each unassigned AVAILABLE robot below full battery heads to the
+nearest affordable operating charger, or safely waits if none is reachable.
+RECHARGING robots finish charging before becoming eligible for dispatch. Charger
+outages stop charging but do not prevent traversal. Returning robots replan after
+a revision change. A stranded robot waits and is reconsidered each tick. There
+is no requirement that every input contain a charger; without one, tasks cannot
+meet the reserve policy and remain unresolved.
+
+## Offline and work progress
+
+An offline event releases the task and freezes all actions. Preserve its partial
+edge cost, destination and remaining crossing ticks. On coming online, finish that
+crossing without reviving the old assignment. At a vertex, become AVAILABLE.
+Completed work steps belong to the request and survive interruption/reassignment.
+First arrival is retained for response-time measurement; completion occurs once.
+Duplicate online/offline, block/unblock, or station events are idempotent.
+
+## Ownership and safety
+
+Array<T> owns a single new[] allocation and disables copying. Scenario owns the
+entity arrays; Environment owns adjacency nodes; each Robot owns its route;
+PendingQueue owns nodes containing request indexes only. RouteMap owns routing
+workspaces. Destructors free all corresponding ownership. Loading is transactional:
+parse into a temporary Scenario, then swap only after validation and graph creation.
+Every tick checks queue membership, ownership, compatibility, battery bounds,
+work lifecycle and the one-action-per-online-tick bound.
+
+## Metrics
+
+Response time is first task arrival minus report time, among requests ever reached.
+Zero responded requests produces zero mean/max plus responded=0. Utilization is
+(travel+work+charging ticks)/online ticks, both per robot and weighted across all
+robot-ticks; zero denominators produce zero. Movement includes actual partial-edge
+progress even at the horizon. Releases and reassignments are distinct counters.
+Execution time uses steady_clock and includes the simulation loop, invariant checks
+and logging, but excludes input loading and final summary/state output. Interactive
+timing excludes time waiting for a command. Only execution_seconds varies between
+identical runs; event logs and all other summary fields are deterministic.
+
+## Limitations
+
+Greedy dispatch is not globally optimal. There is no collision/road-capacity model,
+request preemption for higher urgency, inventory or clinical outcome model, future
+event prediction, or GUI. Temporarily or permanently infeasible requests remain
+pending under the horizon policy. FAILED is represented/reported but is not used
+for temporary disruptions. Additional strategies require documented design changes.

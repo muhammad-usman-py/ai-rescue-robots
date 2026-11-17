@@ -3,22 +3,33 @@
 #include "pending_queue.h"
 #include "dispatcher.h"
 #include "event_logger.h"
-#include "statistics.h"
+#include <iosfwd>
 namespace rescue {
 class Simulation {
-public:
-    explicit Simulation(Scenario& scenario) : scenario_(scenario) {}
-    void step();
-    void run();
-    void printState() const;
-private:
     Scenario& scenario_;
-    int tick_ = 0;
+    int tick_=0, arrivalCursor_=0, eventCursor_=0, chargerRevision_=-1;
     PendingQueue pending_[5];
     Dispatcher dispatcher_;
     EventLogger logger_;
-    Statistics statistics_;
-    // TODO: stable due-record index arrays/cursors, event application, movement,
-    // work, recharging, rerouting, offline recovery, and termination.
+    RouteMap chargers_;
+    void changeState(int ri,RobotState state,const char* reason);
+    void release(int ri,const char* reason);
+    void applyEvent(const Event& event);
+    void advance(int ri);
+    void move(int ri);
+    void arrive(int ri);
+    bool prepareTaskRoute(int ri);
+    void sendToCharger(int ri);
+    void consume(Robot& robot,double energy);
+public:
+    explicit Simulation(Scenario& scenario):scenario_(scenario) {}
+    void openLog(const char* path);
+    bool step();
+    void run();
+    int ticks() const { return tick_; }
+    bool finished() const { return tick_>=scenario_.parameters.maxSteps; }
+    void printState(std::ostream& out) const;
+    void checkInvariants() const;
+    void flush() { logger_.flush(); }
 };
-} // namespace rescue
+}

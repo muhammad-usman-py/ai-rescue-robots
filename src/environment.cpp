@@ -1,29 +1,48 @@
 #include "environment.h"
-#include <stdexcept>
+#include <ostream>
 namespace rescue {
-Environment::~Environment() {
-    if (neighbors != nullptr) {
-        for (int i = 0; i < locationCount; ++i) {
-            NeighborNode* node = neighbors[i];
-            while (node != nullptr) {
-                NeighborNode* next = node->next;
-                delete node;
-                node = next;
-            }
-        }
+void Environment::clearAdjacency() noexcept {
+    for (int i=0;i<neighbors.size();++i) {
+        NeighborNode* node=neighbors[i];
+        while(node) { NeighborNode* next=node->next; delete node; node=next; }
+        neighbors[i]=nullptr;
     }
-    delete[] neighbors;
-    delete[] connections;
-    delete[] locations;
+}
+Environment::~Environment() { clearAdjacency(); }
+void Environment::swap(Environment& other) noexcept {
+    locations.swap(other.locations); connections.swap(other.connections); neighbors.swap(other.neighbors);
+    int old=revision; revision=other.revision; other.revision=old;
 }
 void Environment::buildAdjacency() {
-    // TODO: zero-initialize head array; make two nodes per undirected road.
-    throw std::logic_error("Not implemented: linked adjacency lists");
+    clearAdjacency();
+    neighbors.reset(locations.size());
+    for(int i=0;i<connections.size();++i) {
+        const Connection& c=connections[i];
+        neighbors[c.fromIndex]=new NeighborNode{c.toIndex,i,neighbors[c.fromIndex]};
+        neighbors[c.toIndex]=new NeighborNode{c.fromIndex,i,neighbors[c.toIndex]};
+    }
 }
-int Environment::findLocationIndex(int) const {
-    throw std::logic_error("Not implemented: location ID lookup");
+int Environment::findLocationIndex(int id) const {
+    for(int i=0;i<locations.size();++i) if(locations[i].id==id) return i;
+    return NO_INDEX;
 }
-int Environment::findConnectionIndex(int) const {
-    throw std::logic_error("Not implemented: connection ID lookup");
+int Environment::findConnectionIndex(int id) const {
+    for(int i=0;i<connections.size();++i) if(connections[i].id==id) return i;
+    return NO_INDEX;
 }
-} // namespace rescue
+void Environment::print(std::ostream& out) const {
+    out << "LOCATIONS " << locations.size() << '\n';
+    for(int i=0;i<locations.size();++i) {
+        const Location& l=locations[i];
+        out << l.id << ' ' << l.name << ' ' << name(l.type);
+        if(l.type==LocationType::Charging) out << (l.stationOnline?" UP":" DOWN");
+        out << '\n';
+    }
+    out << "CONNECTIONS " << connections.size() << '\n';
+    for(int i=0;i<connections.size();++i) {
+        const Connection& c=connections[i];
+        out << c.id << ' ' << locations[c.fromIndex].id << ' ' << locations[c.toIndex].id
+            << ' ' << c.cost << ' ' << (c.open?"OPEN":"BLOCKED") << '\n';
+    }
+}
+}

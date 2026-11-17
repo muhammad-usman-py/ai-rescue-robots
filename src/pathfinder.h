@@ -1,13 +1,18 @@
 #pragma once
 #include "environment.h"
 namespace rescue {
-class Pathfinder {
-public:
-    // Caller owns three arrays, each with environment.locationCount entries.
-    // TODO: array-based Dijkstra, skip closed roads, deterministic equal-cost ties.
-    void shortestPaths(const Environment& environment, int sourceIndex,
-                       double* distances, int* predecessorLocations,
-                       int* predecessorConnections) const;
-    // TODO: reconstruct a route into a caller-owned array, with capacity checks.
+struct RouteMap {
+    Array<double> distance;
+    Array<int> predecessorLocation, predecessorConnection, charger;
+    void reset(int n);
 };
-} // namespace rescue
+class Pathfinder {
+    void solve(const Environment& env, RouteMap& map) const;
+public:
+    void shortestPaths(const Environment& env, int source, RouteMap& map) const;
+    // Multi-source Dijkstra gives distance to closest working charger everywhere.
+    void chargerPaths(const Environment& env, RouteMap& map) const;
+    int reconstruct(const Environment& env, const RouteMap& map, int source,
+                    int target, Array<int>& roads) const;
+};
+}

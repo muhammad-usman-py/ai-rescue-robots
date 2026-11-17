@@ -1,8 +1,10 @@
 #include "robot.h"
-#include <stdexcept>
 namespace rescue {
-bool canServe(Capability, Category) {
-    // TODO: implement capability matching; see docs/IMPLEMENTATION_PLAN.md.
-    throw std::logic_error("Not implemented: capability matching");
+bool canServe(Capability c, Category q) {
+    if(c==Capability::General) return true;
+    return (c==Capability::Medical && q==Category::Medical) ||
+           (c==Capability::Fire && q==Category::Fire) ||
+           (c==Capability::Supply && q==Category::Supply) ||
+           (c==Capability::Search && q==Category::Search);
 }
-} // namespace rescue
+}

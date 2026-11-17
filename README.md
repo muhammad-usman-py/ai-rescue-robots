@@ -1,19 +1,110 @@
 # AI Rescue Robots
 
-C++ disaster-response simulator for FAST-NUCES Islamabad, Data Structures Lab,
-Fall 2026. Final submission deadline in the supplied brief: **26 November 2026**.
+A complete C++17 command-line disaster-response simulator for FAST-NUCES
+Islamabad, Data Structures Lab, Fall 2026. Implements the submitted Phase 1
+architecture: student-owned arrays, linked adjacency lists, five FIFO urgency
+queues, and array-based Dijkstra. **No STL containers are used in the C++ source.**
 
-## Current status
+## What it does
 
-**Phase 2 starter only.** Entity records, module interfaces, memory-cleanup
-scaffolding, CLI wiring and build configuration are present. Parsing, the graph,
-queues, Dijkstra, scheduling, simulation and reporting are still TODO.
-Unimplemented operations throw clear errors; no simulation results are claimed.
-The submitted Phase 1 archive contained a DOCX report and six scenarios, no C++.
-The brief requested initial C++ in Phase 1; this starter does not retroactively
-complete that submission. Instructor feedback should guide any design revisions.
+Loads and validates external scenarios; dispatches capable, energy-feasible robots;
+advances travel, work and charging in deterministic ticks; handles all seven
+scheduled event types; reroutes or releases disrupted assignments; supports
+single-step inspection; and writes chronological logs, final state and statistics.
+The original six scenario files and reference documents are preserved.
 
-## Team
+The supplied scenario completes **60/60 requests over 250 ticks**. The required
+stress case completes **120/120 over 500 ticks**. These are measured results for
+these inputs, not a guarantee that arbitrary scenarios are solvable.
+
+## Build
+
+With g++ from the repository root (Linux, or a suitable Windows compiler shell):
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/*.cpp -o rescue_sim
+./rescue_sim --run data/scenario_provided.txt --output output/provided
+```
+
+With CMake and a C++17 compiler:
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Linux/single-configuration executable: `./build/rescue_sim`.
+Windows/Visual Studio multi-configuration executable:
+
+```powershell
+.\build\Release\rescue_sim.exe --run data/scenario_provided.txt --output output/provided
+```
+
+In Visual Studio, use **Open a local folder** with the C++ and CMake components
+installed. For a manually created console project, add **all files from src/**;
+do not add tests/test_core.cpp to that same executable because it has its own
+main function. Use the repository root as working directory or use absolute
+scenario/output paths. VS Code also needs a configured C++ compiler.
+
+GCC 14.2 on Linux was tested. CMake and Windows/MSVC were not available in the
+execution environment; those build paths are supplied but not locally verified.
+The simulator needs only the C++ standard library. Python 3 is optional test and
+benchmark tooling; ReportLab is optional PDF-generation tooling.
+
+## Commands
+
+```sh
+./rescue_sim --help
+./rescue_sim --validate data/scenario_provided.txt
+./rescue_sim --run data/scenario_05_stress.txt --output output/stress
+./rescue_sim --interactive data/scenario_01_priority_ties.txt --output output/demo
+```
+
+Interactive commands: `step` advances one tick; `state` prints the map, robots and
+requests; `run` finishes the horizon; `quit` writes a partial snapshot. An early
+quit is distinguished by ticks_executed < max_steps in the summary.
+
+Output prefix defaults to `output/run`; parent directories are created. Files:
+
+- `<prefix>_events.csv`: chronological decisions/actions, state changes, energy.
+- `<prefix>_summary.csv`: outcomes, response times, utilization, cost, resources,
+  conflicts, releases, reassignments and execution time.
+- `<prefix>_state.txt`: environment, robots and all requests at the final/partial tick.
+
+Reusing a prefix overwrites its outputs. Input-file overwrite is rejected.
+Exit codes: 0 success, 1 input/runtime/I/O failure, 2 invalid command line.
+The logger reports write failures instead of silently claiming evidence was saved.
+
+## Testing
+
+The CMake test target includes C++ unit/integration tests; Python regression tests
+are registered when Python 3 is available. Without CMake:
+
+```sh
+python tests/run_tests.py
+python scripts/benchmark.py ./build/rescue_sim
+```
+
+Run tests before trusting changes. Verification includes 9,506 C++ assertions,
+20 scenarios replayed by an independent Python oracle, 25 malformed inputs,
+repeatable logs, interactive equivalence, partial quit, and sanitizer checks.
+See [verification and limitations](docs/VERIFICATION.md).
+
+## Where to start reading
+
+1. [Reverse-engineering walkthrough](docs/REVERSE_ENGINEERING.md)
+2. [File guide](docs/FILE_GUIDE.md)
+3. [Exact simulation policies](docs/DESIGN.md)
+4. [Input format and limits](docs/INPUT_FORMAT.md)
+5. [Output schema](docs/OUTPUT_FORMAT.md)
+6. [Project report](report.pdf) ([editable text](docs/REPORT.md))
+7. [Measured benchmark data](output/performance.csv)
+
+Original sources: [project brief](docs/reference/project-requirements.pdf) and
+[submitted Phase 1 report](docs/reference/phase1-submitted.docx).
+
+## Team and submission
 
 | Member | Roll number |
 | --- | --- |
@@ -21,88 +112,7 @@ complete that submission. Instructor feedback should guide any design revisions.
 | Hammad Muddassir | 25i-2617 |
 | Muhammad Hussnain | 25i-2156 |
 
-Responsibilities will be agreed after the team understands the system.
-
-## Build and run
-
-Use C++17. No third-party runtime libraries and no STL containers are used.
-Standard streams, character utilities and exceptions support I/O and diagnostics.
-Core data structures must be implemented by the team.
-
-From the repository root with CMake and a C++ compiler installed:
-
-```sh
-cmake -S . -B build
-cmake --build build --config Debug
-ctest --test-dir build -C Debug --output-on-failure
-```
-
-Linux / a single-configuration build:
-
-```sh
-./build/rescue_sim --help
-./build/rescue_sim --run data/scenario_provided.txt
-```
-
-Windows / Visual Studio multi-configuration build (PowerShell):
-
-```powershell
-.\build\Debug\rescue_sim.exe --help
-.\build\Debug\rescue_sim.exe --run data/scenario_provided.txt
-```
-
-You can also use Visual Studio's **Open a local folder** for the repository with
-the C++ and CMake components installed. The compiler needs all `.cpp` files,
-not just `main.cpp`. Set the working directory to the repository root or pass an
-absolute scenario path. With g++ directly:
-
-```sh
-g++ -std=c++17 -Wall -Wextra -Wpedantic src/*.cpp -o rescue_sim
-./rescue_sim --help
-```
-
-At this stage `--help` succeeds; `--run` deliberately exits 1 with
-`Not implemented: scenario parsing and validation`. Invalid CLI usage exits 2.
-The CMake test only checks the starter's help, not simulator correctness.
-
-## Read next
-
-- [File-by-file guide](docs/FILE_GUIDE.md)
-- [Design rules and open decisions](docs/DESIGN.md)
-- [Implementation milestones](docs/IMPLEMENTATION_PLAN.md)
-- [Input format](docs/INPUT_FORMAT.md)
-- [Testing checklist](tests/README.md)
-- [Actual starter checks and their limits](docs/STARTER_VERIFICATION.md)
-- [Final report outline](docs/REPORT_OUTLINE.md)
-- [Original brief](docs/reference/project-requirements.pdf)
-- [Submitted Phase 1 report](docs/reference/phase1-submitted.docx)
-
-## Scenario suite
-
-All six inputs are preserved from the submitted ZIP. The supplied scenario also
-matches the separately attached scenario_provided.txt byte for byte.
-
-| File under data/ | Locations | Roads | Robots | Requests | Events | Ticks |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| scenario_01_priority_ties.txt | 5 | 5 | 3 | 4 | 0 | 30 |
-| scenario_02_isolation_reroute.txt | 6 | 7 | 1 | 2 | 3 | 35 |
-| scenario_03_battery_station.txt | 5 | 7 | 2 | 2 | 2 | 35 |
-| scenario_04_priority_offline.txt | 4 | 5 | 2 | 3 | 5 | 30 |
-| scenario_provided.txt | 56 | 117 | 12 | 60 | 20 | 250 |
-| scenario_05_stress.txt | 112 | 234 | 24 | 120 | 40 | 500 |
-
-## Planned output
-
-Implement a chronological CSV log of ticks, entity IDs, state changes,
-assignments, movement, energy, failures/releases and dynamic events, plus a final
-summary of outcomes, response times, utilization, cost, resources, conflicts and
-reassignments. Exact output schema and CLI controls for stepping/state inspection
-must be finalized during implementation. See output/README.md.
-
-## Collaboration
-
-Create short feature branches, compile before pushing, and review one integrated
-change at a time. Agree shared headers before splitting modules. Each teammate
-must understand the complete implementation for the demo; ownership is not an
-excuse to skip other modules. Do not add teammates or change repository visibility
-without the repository owner's instruction.
+Deadline in the brief: **26 November 2026**. Each member should understand the
+whole program and verify the course rules before submission. The original Phase 1
+archive contained the report/scenarios but no C++; this implementation was added
+in Phase 2 with AI assistance. Instructor feedback has not been supplied.

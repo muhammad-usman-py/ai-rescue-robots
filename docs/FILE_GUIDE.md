@@ -1,43 +1,36 @@
-# What we will implement in each file
+# Implemented file guide
 
-A `.h` file declares records and callable interfaces; its `.cpp` implements the
-behavior. Headers shared by modules are the team's integration contract.
+Headers define shared records and interfaces; the matching cpp implements behavior.
 
-| File(s) | Responsibility to implement |
+| File/module under src/ | Role |
 | --- | --- |
-| src/main.cpp | CLI entry point; load a file, choose automatic or single-step mode, inspect states and report errors. Help and automatic-run wiring exist; interactive controls do not. |
-| src/types.h | Shared enums, invalid-index sentinel and simulation parameters. Avoid conflicting state/type definitions across modules. |
-| src/environment.h/.cpp | Location/road records; exact-size arrays; manual linked adjacency lists; shared undirected-road availability; ID lookups and safe ownership. |
-| src/robot.h/.cpp | Robot capability checks, operational state, position/partial-edge progress, battery and assignment. Tick engine will coordinate state changes. |
-| src/rescue_request.h/.cpp | Request lifecycle, one owner, remaining work, first response/completion times and completion-once rules. |
-| src/event.h | Timed event record with resolved target index and original file order. Event application belongs in simulation.cpp. |
-| src/scenario.h/.cpp | Own the environment and exact-size robot/request/event arrays. Helpers borrow them; copying ownership is disabled. |
-| src/scenario_loader.h/.cpp | Read all sections, ignore comments, validate counts/values/IDs/references, resolve external IDs, build graph and prepare stable time indexes. |
-| src/pending_queue.h/.cpp | Manual singly linked FIFO enqueue/removal/traversal; simulator owns five queues. Avoid duplicate queue membership. |
-| src/pathfinder.h/.cpp | Array-based Dijkstra with positive weights, blocked-road filtering, deterministic ties and predecessor-based route reconstruction. |
-| src/dispatcher.h/.cpp | Urgency/FIFO request order; feasible capability/state/route/energy checks; route-cost then robot-ID choice; one-to-one assignments and charger decisions. |
-| src/simulation.h/.cpp | Tick order, due events/arrivals, travel/work/charging, rerouting, offline/online behavior, single-step/run modes, state inspection and horizon. |
-| src/event_logger.h/.cpp | Structured chronological event output, stable ordering, explicit reasons and I/O failure handling. |
-| src/statistics.h/.cpp | Accumulate action counters; calculate final outcomes, response times, utilization, movement, consumption and reassignments. |
-| CMakeLists.txt | Compile/link all modules with warnings and run starter smoke check; extend tests as actual behavior is implemented. |
-| data/*.txt | Six original external input cases; they are inputs, not C++ code or generated outputs. |
-| tests/README.md | Future correctness, invalid-input, deterministic-output, memory and performance checks. |
-| output/README.md | How to retain real simulation evidence later. |
-| docs/DESIGN.md | Submitted rules, implementation details to settle, and invariants. |
-| docs/INPUT_FORMAT.md | Compatible grammar and validation requirements. |
-| docs/IMPLEMENTATION_PLAN.md | Dependency-ordered development tasks and acceptance criteria. |
-| docs/REPORT_OUTLINE.md | Final report sections to fill with actual explanations and measurements. |
-| docs/STARTER_VERIFICATION.md | Checks performed on the starter and what remains unverified. |
-| docs/reference/* | Unmodified source brief and Phase 1 report for traceability. |
-| .gitignore / .gitattributes | Keep build clutter out of Git and preserve scenario bytes. |
-| README.md | Project status, build/run instructions, team and scenario overview. |
+| main.cpp | Validates CLI, loads scenario, selects run/interactive/validate, saves results. |
+| array.h | Student-owned exact-size dynamic array, cleanup and ownership swap. |
+| types.h/.cpp | Common enums, settings, sentinel values and readable names. |
+| environment.h/.cpp | Locations/roads, linked neighbor lists, ID resolution, state display. |
+| robot.h/.cpp | Robot state, battery, partial crossing, owned route, counters and capability check. |
+| rescue_request.h/.cpp | Request lifecycle/progress/owner/timestamps/counters and terminal-state check. |
+| event.h | Time, action, resolved target, urgency value and original order. |
+| scenario.h/.cpp | Entity ownership, safe swap, ID lookup and stable time-index ordering. |
+| scenario_loader.h/.cpp | Bounded tokenization, line-numbered validation, ID resolution and transactional load. |
+| pending_queue.h/.cpp | Manual linked FIFO append, scan, removal and destruction. |
+| pathfinder.h/.cpp | Array Dijkstra, multi-source charger distances, deterministic path reconstruction. |
+| dispatcher.h/.cpp | Five-level priority scan, feasibility, candidate tie-breaking, one-to-one assignment. |
+| simulation.h/.cpp | Events, arrivals, movement/work/charging, rerouting, release/recovery, invariant checks. |
+| event_logger.h/.cpp | Escaped CSV event rows, chronological action/state evidence and checked writes. |
+| statistics.h/.cpp | Final state counts, response/utilization/resource metrics and measured runtime. |
 
-## How components fit together
+CMakeLists.txt builds a reusable core, CLI and C++ test executable. tests/test_core.cpp
+checks structures, routing against an independent Floyd-Warshall oracle and exact
+timing cases. tests/regression.py independently replays logs and recomputes eligible
+assignments using heap-based routing. tests/run_tests.py builds/tests without CMake.
+scripts/benchmark.py records repeated measurements; scripts/build_report.py renders
+the editable report to PDF. Python tooling is not part of the C++ simulator.
 
-main loads a Scenario through ScenarioLoader. Simulation owns the tick loop and
-pending queues, asks Dispatcher to allocate work, and asks the routing module for
-paths through Environment. Robots and requests share assignment indexes. Logger
-records changes; Statistics derives final evidence from real recorded actions.
-
-No module should silently invent a different priority, energy or timing policy.
-When a shared header needs changing, coordinate with the other module owners.
+The six original cases are in data/. Additional tests are in tests/fixtures/ and
+intentionally invalid cases in tests/invalid/. output/ contains real logs, final
+states, summaries and performance evidence. The original brief/report are preserved
+in docs/reference/. README.md describes usage; DESIGN.md and INPUT_FORMAT.md define
+contracts; OUTPUT_FORMAT.md explains logs; VERIFICATION.md records checks and limits;
+REVERSE_ENGINEERING.md provides a reading order and exact trace; REPORT.md/report.pdf
+form the final technical report. STARTER_VERIFICATION.md is historical evidence.

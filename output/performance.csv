@@ -1,0 +1,7 @@
+scenario,locations,roads,robots,requests,ticks,completed,median_seconds_5_runs,min_seconds,max_seconds
+scenario_01_priority_ties.txt,5,5,3,4,30,4,0.000131718,0.000117117,0.000187041
+scenario_02_isolation_reroute.txt,6,7,1,2,35,2,0.000110856,0.000110015,0.000144197
+scenario_03_battery_station.txt,5,7,2,2,35,2,0.000122795,0.000118588,0.000141092
+scenario_04_priority_offline.txt,4,5,2,3,30,3,0.000131808,0.000125518,0.000260431
+scenario_05_stress.txt,112,234,24,120,500,120,0.059067897,0.05542536,0.067229478
+scenario_provided.txt,56,117,12,60,250,60,0.005831408,0.005630395,0.009133517

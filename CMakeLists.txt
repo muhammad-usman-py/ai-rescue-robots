@@ -3,16 +3,29 @@ project(AIRescueRobots LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-add_executable(rescue_sim
-    src/main.cpp src/environment.cpp src/robot.cpp src/rescue_request.cpp
-    src/scenario.cpp src/scenario_loader.cpp src/pending_queue.cpp
-    src/pathfinder.cpp src/dispatcher.cpp src/simulation.cpp
-    src/event_logger.cpp src/statistics.cpp)
+set(RESCUE_SOURCES
+    src/types.cpp src/environment.cpp src/robot.cpp src/rescue_request.cpp
+    src/scenario.cpp src/scenario_loader.cpp src/pending_queue.cpp src/pathfinder.cpp
+    src/dispatcher.cpp src/simulation.cpp src/event_logger.cpp src/statistics.cpp)
+add_library(rescue_core ${RESCUE_SOURCES})
+target_include_directories(rescue_core PUBLIC src)
+add_executable(rescue_sim src/main.cpp)
+target_link_libraries(rescue_sim PRIVATE rescue_core)
 if(MSVC)
+    target_compile_options(rescue_core PRIVATE /W4 /permissive-)
     target_compile_options(rescue_sim PRIVATE /W4 /permissive-)
 else()
+    target_compile_options(rescue_core PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(rescue_sim PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 enable_testing()
-add_test(NAME starter_help COMMAND rescue_sim --help)
-set_tests_properties(starter_help PROPERTIES PASS_REGULAR_EXPRESSION "Phase 2 starter")
+add_executable(rescue_tests tests/test_core.cpp)
+target_link_libraries(rescue_tests PRIVATE rescue_core)
+add_test(NAME core_and_simulation COMMAND rescue_tests)
+set_tests_properties(core_and_simulation PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME scenario_regression COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/regression.py $<TARGET_FILE:rescue_sim>)
+    set_tests_properties(scenario_regression PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+endif()

@@ -1,23 +1,20 @@
-# Test plan (not yet implemented)
+# Executable verification
 
-Current CMake smoke check only verifies CLI help. The parser and simulator are
-unfinished. Add focused C++ tests as each behavior is built; do not count this
-checklist or starter compile as evidence of a working simulation.
+Run `python tests/run_tests.py` from the repository root, or configure/build CMake
+and run CTest. Python 3 is only required for the independent black-box suite.
 
-| Area | Required checks |
-| --- | --- |
-| Parser | Six unchanged inputs; duplicate/sparse/missing IDs, bad counts, unknown tokens, missing END, trailing records, invalid numeric/battery/time values, long tokens, unsorted time records and malformed references. |
-| Graph/routing | Undirected shared road status, known shortest paths, disconnected vertices, equal-cost ties, road closure and reconstruction. |
-| Queues | Empty/single/multiple nodes, head/middle/tail removal, urgency update, no duplicate nodes and no unreachable-head starvation. |
-| Assignment | Specialist/GENERAL rules; urgency/FIFO and robot-ID ties; one owner; travel/work/charger reserve. |
-| Timing | New assignment acts next tick, exact crossing/work durations, no double action on arrival, same-time event order, correct horizon. |
-| Changes | All seven events; closure during an edge; charger outage; offline mid-edge and mid-work; online recovery without stale ownership. |
-| Resources | Never negative or above capacity, partial-edge consumption, no recharge during outage, safe stranded behavior. |
-| Evidence | Completion once, final totals match, response/utilization denominators, actual cost/energy totals, deterministic logs across two runs. |
-| Memory/performance | Failed-load cleanup, repeated load/destruction, sanitizer checks when available, multiple input sizes and stress measurements. |
+- test_core.cpp: 9,506 assertions covering manual FIFO operations, 30 generated
+  graphs checked against Floyd-Warshall, charger ties, exact interruption/timing
+  expectations, partial-edge accounting, safe replacement and transactional errors.
+- regression.py: runs all six original inputs and 14 focused fixtures twice;
+  independently replays events, uses heap-based shortest paths to verify each
+  assignment and queue priority, reconciles resources/states/metrics, checks
+  deterministic logs, rejects 25 malformed cases, and tests interactive equivalence.
+- fixtures/: valid focused scenarios. invalid/: deliberately bad input.
 
-Focused scenarios: priority_ties; isolation_reroute; battery_station;
-priority_offline. In the supplied case, location 7 starts isolated and road 11
-opens at tick 60; request 9 must not be served through a blocked road beforehand.
-Specific exact output oracles should be derived after the open timing policies
-are settled. Keep wall-clock measurements separate when comparing event logs.
+For AddressSanitizer/UBSan, `python tests/run_tests.py --sanitize` compiles both test
+and CLI executables with sanitizers. On hosts running under ptrace, LeakSanitizer
+may fail before reporting results; explicitly use ASAN_OPTIONS=detect_leaks=0
+there and report that leak detection was not performed. Never hide sanitizer errors.
+
+The source implementation is independent of Python and test-oracle data structures.

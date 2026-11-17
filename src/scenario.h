@@ -3,23 +3,22 @@
 #include "robot.h"
 #include "rescue_request.h"
 #include "event.h"
-
 namespace rescue {
-// Sole owner of loaded records; helpers borrow references, never delete them.
 class Scenario {
 public:
-    Scenario() = default;
-    ~Scenario();
-    Scenario(const Scenario&) = delete;
-    Scenario& operator=(const Scenario&) = delete;
-    char name[TEXT_CAPACITY] = {};
+    char name[TEXT_CAPACITY]={};
     Parameters parameters;
     Environment environment;
-    Robot* robots = nullptr;
-    RescueRequest* requests = nullptr;
-    Event* events = nullptr;
-    int robotCount = 0;
-    int requestCount = 0;
-    int eventCount = 0;
+    Array<Robot> robots;
+    Array<RescueRequest> requests;
+    Array<Event> events;
+    Array<int> arrivalOrder, eventOrder;
+    Scenario()=default;
+    Scenario(const Scenario&)=delete;
+    Scenario& operator=(const Scenario&)=delete;
+    void swap(Scenario& other) noexcept;
+    int findRobotIndex(int id) const;
+    int findRequestIndex(int id) const;
+    void sortDueRecords();
 };
-} // namespace rescue
+}

@@ -1,3 +1,5 @@
+> Historical record of the initial starter. See VERIFICATION.md for the completed implementation.
+
 # Starter verification
 
 Checked on 16 November 2026 in a Linux environment:

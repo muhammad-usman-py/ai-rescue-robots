@@ -1,13 +1,13 @@
 #pragma once
 #include "scenario.h"
 #include "pending_queue.h"
+#include "pathfinder.h"
+#include "event_logger.h"
 namespace rescue {
-class EventLogger;
 class Dispatcher {
 public:
-    // queues[0] is urgency 1; queues[4] is urgency 5.
-    // TODO: scan all pending work, choose feasible robot by cost then ID.
-    void assign(Scenario& scenario, PendingQueue (&queues)[5],
-                int tick, EventLogger& logger);
+    void assign(Scenario& scenario,PendingQueue (&queues)[5],int tick,
+                const RouteMap& chargers,EventLogger& logger) const;
+    static void installRoute(Robot& robot,const Environment& env,int target,const RouteMap& map);
 };
-} // namespace rescue
+}

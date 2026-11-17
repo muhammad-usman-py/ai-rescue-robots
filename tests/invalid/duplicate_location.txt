@@ -1,0 +1,25 @@
+SCENARIO offline_work
+PARAM max_steps 16
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 2
+10 Charger CHARGING
+10 Building BUILDING
+
+CONNECTIONS 1
+7 10 30 1 OPEN
+
+ROBOTS 1
+9 10 GENERAL 100 100
+
+REQUESTS 1
+42 0 30 MEDICAL 5 4
+
+EVENTS 2
+3 ROBOT_OFFLINE 9
+5 ROBOT_ONLINE 9
+
+END

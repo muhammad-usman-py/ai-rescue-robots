@@ -1,0 +1,495 @@
+NEXT_TICK 500 / 500
+LOCATIONS 112
+1 Location_001 COMMAND
+2 Location_002 JUNCTION
+3 Location_003 BUILDING
+4 Location_004 JUNCTION
+5 Location_005 BUILDING
+6 Location_006 JUNCTION
+7 Location_007 BUILDING
+8 Location_008 JUNCTION
+9 Location_009 BUILDING
+10 Location_010 JUNCTION
+11 Location_011 DEPOT
+12 Location_012 JUNCTION
+13 Location_013 BUILDING
+14 Location_014 CHARGING UP
+15 Location_015 BUILDING
+16 Location_016 JUNCTION
+17 Location_017 BUILDING
+18 Location_018 JUNCTION
+19 Location_019 BUILDING
+20 Location_020 HOSPITAL
+21 Location_021 BUILDING
+22 Location_022 DEPOT
+23 Location_023 BUILDING
+24 Location_024 JUNCTION
+25 Location_025 BUILDING
+26 Location_026 JUNCTION
+27 Location_027 BUILDING
+28 Location_028 CHARGING UP
+29 Location_029 BUILDING
+30 Location_030 JUNCTION
+31 Location_031 BUILDING
+32 Location_032 JUNCTION
+33 Location_033 DEPOT
+34 Location_034 JUNCTION
+35 Location_035 BUILDING
+36 Location_036 JUNCTION
+37 Location_037 BUILDING
+38 Location_038 JUNCTION
+39 Location_039 BUILDING
+40 Location_040 HOSPITAL
+41 Location_041 BUILDING
+42 Location_042 CHARGING UP
+43 Location_043 BUILDING
+44 Location_044 DEPOT
+45 Location_045 BUILDING
+46 Location_046 JUNCTION
+47 Location_047 BUILDING
+48 Location_048 JUNCTION
+49 Location_049 BUILDING
+50 Location_050 JUNCTION
+51 Location_051 BUILDING
+52 Location_052 JUNCTION
+53 Location_053 BUILDING
+54 Location_054 JUNCTION
+55 Location_055 DEPOT
+56 Location_056 CHARGING UP
+57 Location_057 BUILDING
+58 Location_058 JUNCTION
+59 Location_059 BUILDING
+60 Location_060 HOSPITAL
+61 Location_061 BUILDING
+62 Location_062 JUNCTION
+63 Location_063 BUILDING
+64 Location_064 JUNCTION
+65 Location_065 BUILDING
+66 Location_066 DEPOT
+67 Location_067 BUILDING
+68 Location_068 JUNCTION
+69 Location_069 BUILDING
+70 Location_070 CHARGING UP
+71 Location_071 BUILDING
+72 Location_072 JUNCTION
+73 Location_073 BUILDING
+74 Location_074 JUNCTION
+75 Location_075 BUILDING
+76 Location_076 JUNCTION
+77 Location_077 DEPOT
+78 Location_078 JUNCTION
+79 Location_079 BUILDING
+80 Location_080 HOSPITAL
+81 Location_081 BUILDING
+82 Location_082 JUNCTION
+83 Location_083 BUILDING
+84 Location_084 CHARGING UP
+85 Location_085 BUILDING
+86 Location_086 JUNCTION
+87 Location_087 BUILDING
+88 Location_088 DEPOT
+89 Location_089 BUILDING
+90 Location_090 JUNCTION
+91 Location_091 BUILDING
+92 Location_092 JUNCTION
+93 Location_093 BUILDING
+94 Location_094 JUNCTION
+95 Location_095 BUILDING
+96 Location_096 JUNCTION
+97 Location_097 BUILDING
+98 Location_098 CHARGING UP
+99 Location_099 DEPOT
+100 Location_100 HOSPITAL
+101 Location_101 BUILDING
+102 Location_102 JUNCTION
+103 Location_103 BUILDING
+104 Location_104 JUNCTION
+105 Location_105 BUILDING
+106 Location_106 JUNCTION
+107 Location_107 BUILDING
+108 Location_108 JUNCTION
+109 Location_109 BUILDING
+110 Location_110 DEPOT
+111 Location_111 BUILDING
+112 Location_112 CHARGING UP
+CONNECTIONS 234
+1 1 2 8 OPEN
+2 2 3 6 OPEN
+3 3 4 4 OPEN
+4 4 5 2 OPEN
+5 5 6 9 OPEN
+6 6 7 7 OPEN
+7 7 8 5 OPEN
+8 8 9 3 OPEN
+9 9 10 1 OPEN
+10 10 11 8 OPEN
+11 11 12 6 OPEN
+12 12 13 4 OPEN
+13 13 14 2 OPEN
+14 14 15 9 OPEN
+15 15 16 7 OPEN
+16 16 17 5 OPEN
+17 17 18 3 OPEN
+18 18 19 1 OPEN
+19 19 20 8 OPEN
+20 20 21 6 OPEN
+21 21 22 4 OPEN
+22 22 23 2 OPEN
+23 23 24 9 OPEN
+24 24 25 7 OPEN
+25 25 26 5 OPEN
+26 26 27 3 OPEN
+27 27 28 1 OPEN
+28 28 29 8 OPEN
+29 29 30 6 OPEN
+30 30 31 4 OPEN
+31 31 32 2 OPEN
+32 32 33 9 OPEN
+33 33 34 7 OPEN
+34 34 35 5 OPEN
+35 35 36 3 OPEN
+36 36 37 1 OPEN
+37 37 38 8 OPEN
+38 38 39 6 OPEN
+39 39 40 4 OPEN
+40 40 41 2 OPEN
+41 41 42 9 OPEN
+42 42 43 7 OPEN
+43 43 44 5 OPEN
+44 44 45 3 OPEN
+45 45 46 1 OPEN
+46 46 47 8 OPEN
+47 47 48 6 OPEN
+48 48 49 4 OPEN
+49 49 50 2 OPEN
+50 50 51 9 OPEN
+51 51 52 7 OPEN
+52 52 53 5 OPEN
+53 53 54 3 OPEN
+54 54 55 1 OPEN
+55 55 56 8 OPEN
+56 56 57 6 OPEN
+57 57 58 4 OPEN
+58 58 59 2 OPEN
+59 59 60 9 OPEN
+60 60 61 7 OPEN
+61 61 62 5 OPEN
+62 62 63 3 OPEN
+63 63 64 1 OPEN
+64 64 65 8 OPEN
+65 65 66 6 OPEN
+66 66 67 4 OPEN
+67 67 68 2 OPEN
+68 68 69 9 OPEN
+69 69 70 7 OPEN
+70 70 71 5 OPEN
+71 71 72 3 OPEN
+72 72 73 1 OPEN
+73 73 74 8 OPEN
+74 74 75 6 OPEN
+75 75 76 4 OPEN
+76 76 77 2 OPEN
+77 77 78 9 OPEN
+78 78 79 7 OPEN
+79 79 80 5 OPEN
+80 80 81 3 OPEN
+81 81 82 1 OPEN
+82 82 83 8 OPEN
+83 83 84 6 OPEN
+84 84 85 4 OPEN
+85 85 86 2 OPEN
+86 86 87 9 OPEN
+87 87 88 7 OPEN
+88 88 89 5 OPEN
+89 89 90 3 OPEN
+90 90 91 1 OPEN
+91 91 92 8 OPEN
+92 92 93 6 OPEN
+93 93 94 4 OPEN
+94 94 95 2 OPEN
+95 95 96 9 OPEN
+96 96 97 7 OPEN
+97 97 98 5 OPEN
+98 98 99 3 OPEN
+99 99 100 1 OPEN
+100 100 101 8 OPEN
+101 101 102 6 OPEN
+102 102 103 4 OPEN
+103 103 104 2 OPEN
+104 104 105 9 OPEN
+105 105 106 7 OPEN
+106 106 107 5 OPEN
+107 107 108 3 OPEN
+108 108 109 1 OPEN
+109 109 110 8 OPEN
+110 110 111 6 OPEN
+111 111 112 4 OPEN
+112 112 1 5 OPEN
+113 100 26 7 OPEN
+114 31 74 7 OPEN
+115 3 53 3 OPEN
+116 112 52 5 OPEN
+117 40 45 6 OPEN
+118 76 34 7 OPEN
+119 6 73 8 OPEN
+120 3 19 9 OPEN
+121 111 77 8 OPEN
+122 19 38 2 OPEN
+123 37 29 8 OPEN
+124 34 108 7 OPEN
+125 91 43 2 OPEN
+126 73 4 6 OPEN
+127 33 111 4 OPEN
+128 93 67 5 OPEN
+129 42 68 6 OPEN
+130 39 98 7 OPEN
+131 3 36 4 OPEN
+132 35 106 5 OPEN
+133 25 13 2 OPEN
+134 105 41 4 OPEN
+135 83 77 2 OPEN
+136 93 71 4 OPEN
+137 2 108 5 OPEN
+138 83 87 3 OPEN
+139 84 18 7 OPEN
+140 36 101 6 OPEN
+141 6 58 8 OPEN
+142 64 51 8 OPEN
+143 11 76 4 OPEN
+144 83 41 4 OPEN
+145 25 60 6 OPEN
+146 55 67 9 OPEN
+147 3 106 5 OPEN
+148 16 72 9 OPEN
+149 76 31 6 OPEN
+150 3 32 4 OPEN
+151 83 102 7 OPEN
+152 59 111 4 OPEN
+153 46 60 3 OPEN
+154 71 81 5 OPEN
+155 47 21 7 OPEN
+156 58 93 2 OPEN
+157 83 101 2 OPEN
+158 54 62 2 OPEN
+159 15 84 2 OPEN
+160 34 53 7 OPEN
+161 99 73 2 OPEN
+162 101 37 5 OPEN
+163 109 73 3 OPEN
+164 58 33 3 OPEN
+165 40 47 3 OPEN
+166 10 41 4 OPEN
+167 24 36 7 OPEN
+168 29 105 3 OPEN
+169 102 24 3 OPEN
+170 28 95 6 OPEN
+171 15 24 3 OPEN
+172 50 108 7 OPEN
+173 105 101 2 OPEN
+174 99 7 4 OPEN
+175 68 82 5 OPEN
+176 88 28 2 OPEN
+177 45 70 5 OPEN
+178 67 112 6 OPEN
+179 110 71 6 OPEN
+180 89 81 2 OPEN
+181 84 3 6 OPEN
+182 88 53 5 OPEN
+183 9 57 8 OPEN
+184 44 106 2 OPEN
+185 98 25 7 OPEN
+186 26 39 9 OPEN
+187 102 42 4 OPEN
+188 41 67 7 OPEN
+189 74 65 3 OPEN
+190 60 20 3 OPEN
+191 47 76 6 OPEN
+192 43 58 9 OPEN
+193 90 34 2 OPEN
+194 8 18 9 OPEN
+195 69 49 4 OPEN
+196 96 68 8 OPEN
+197 39 46 8 OPEN
+198 92 39 9 OPEN
+199 13 90 8 OPEN
+200 55 51 3 OPEN
+201 79 81 7 OPEN
+202 14 1 2 OPEN
+203 108 51 7 OPEN
+204 109 64 5 OPEN
+205 68 16 6 OPEN
+206 29 36 3 OPEN
+207 35 4 3 OPEN
+208 23 55 9 OPEN
+209 35 102 8 OPEN
+210 14 11 7 OPEN
+211 42 84 3 OPEN
+212 14 49 9 OPEN
+213 58 21 5 OPEN
+214 82 6 4 OPEN
+215 50 63 9 OPEN
+216 66 99 8 OPEN
+217 15 62 5 OPEN
+218 35 112 6 OPEN
+219 100 28 8 OPEN
+220 33 75 3 OPEN
+221 59 102 5 OPEN
+222 110 30 5 OPEN
+223 33 12 4 BLOCKED
+224 84 2 6 BLOCKED
+225 35 89 4 BLOCKED
+226 62 67 8 BLOCKED
+227 41 94 6 BLOCKED
+228 82 100 6 BLOCKED
+229 99 28 9 BLOCKED
+230 50 28 6 BLOCKED
+231 38 25 6 BLOCKED
+232 94 4 2 BLOCKED
+233 10 68 8 BLOCKED
+234 85 54 2 BLOCKED
+ROBOTS 24
+1 AVAILABLE location=42 battery=110/110 request=-1 road=-1 remaining_edge_cost=0
+2 AVAILABLE location=14 battery=120/120 request=-1 road=-1 remaining_edge_cost=0
+3 AVAILABLE location=42 battery=130/130 request=-1 road=-1 remaining_edge_cost=0
+4 AVAILABLE location=14 battery=140/140 request=-1 road=-1 remaining_edge_cost=0
+5 AVAILABLE location=28 battery=100/100 request=-1 road=-1 remaining_edge_cost=0
+6 AVAILABLE location=42 battery=110/110 request=-1 road=-1 remaining_edge_cost=0
+7 AVAILABLE location=42 battery=120/120 request=-1 road=-1 remaining_edge_cost=0
+8 AVAILABLE location=84 battery=130/130 request=-1 road=-1 remaining_edge_cost=0
+9 AVAILABLE location=70 battery=140/140 request=-1 road=-1 remaining_edge_cost=0
+10 AVAILABLE location=14 battery=100/100 request=-1 road=-1 remaining_edge_cost=0
+11 AVAILABLE location=56 battery=110/110 request=-1 road=-1 remaining_edge_cost=0
+12 AVAILABLE location=28 battery=120/120 request=-1 road=-1 remaining_edge_cost=0
+13 AVAILABLE location=28 battery=130/130 request=-1 road=-1 remaining_edge_cost=0
+14 AVAILABLE location=84 battery=140/140 request=-1 road=-1 remaining_edge_cost=0
+15 AVAILABLE location=28 battery=100/100 request=-1 road=-1 remaining_edge_cost=0
+16 AVAILABLE location=70 battery=110/110 request=-1 road=-1 remaining_edge_cost=0
+17 AVAILABLE location=42 battery=120/120 request=-1 road=-1 remaining_edge_cost=0
+18 AVAILABLE location=70 battery=130/130 request=-1 road=-1 remaining_edge_cost=0
+19 AVAILABLE location=42 battery=140/140 request=-1 road=-1 remaining_edge_cost=0
+20 AVAILABLE location=14 battery=100/100 request=-1 road=-1 remaining_edge_cost=0
+21 AVAILABLE location=84 battery=110/110 request=-1 road=-1 remaining_edge_cost=0
+22 AVAILABLE location=98 battery=120/120 request=-1 road=-1 remaining_edge_cost=0
+23 AVAILABLE location=84 battery=130/130 request=-1 road=-1 remaining_edge_cost=0
+24 AVAILABLE location=14 battery=140/140 request=-1 road=-1 remaining_edge_cost=0
+REQUESTS 120
+1 COMPLETED urgency=4 robot=-1 work_remaining=0
+2 COMPLETED urgency=2 robot=-1 work_remaining=0
+3 COMPLETED urgency=5 robot=-1 work_remaining=0
+4 COMPLETED urgency=3 robot=-1 work_remaining=0
+5 COMPLETED urgency=1 robot=-1 work_remaining=0
+6 COMPLETED urgency=4 robot=-1 work_remaining=0
+7 COMPLETED urgency=2 robot=-1 work_remaining=0
+8 COMPLETED urgency=5 robot=-1 work_remaining=0
+9 COMPLETED urgency=3 robot=-1 work_remaining=0
+10 COMPLETED urgency=1 robot=-1 work_remaining=0
+11 COMPLETED urgency=4 robot=-1 work_remaining=0
+12 COMPLETED urgency=2 robot=-1 work_remaining=0
+13 COMPLETED urgency=5 robot=-1 work_remaining=0
+14 COMPLETED urgency=3 robot=-1 work_remaining=0
+15 COMPLETED urgency=1 robot=-1 work_remaining=0
+16 COMPLETED urgency=4 robot=-1 work_remaining=0
+17 COMPLETED urgency=2 robot=-1 work_remaining=0
+18 COMPLETED urgency=5 robot=-1 work_remaining=0
+19 COMPLETED urgency=3 robot=-1 work_remaining=0
+20 COMPLETED urgency=1 robot=-1 work_remaining=0
+21 COMPLETED urgency=4 robot=-1 work_remaining=0
+22 COMPLETED urgency=2 robot=-1 work_remaining=0
+23 COMPLETED urgency=5 robot=-1 work_remaining=0
+24 COMPLETED urgency=3 robot=-1 work_remaining=0
+25 COMPLETED urgency=1 robot=-1 work_remaining=0
+26 COMPLETED urgency=4 robot=-1 work_remaining=0
+27 COMPLETED urgency=2 robot=-1 work_remaining=0
+28 COMPLETED urgency=5 robot=-1 work_remaining=0
+29 COMPLETED urgency=3 robot=-1 work_remaining=0
+30 COMPLETED urgency=1 robot=-1 work_remaining=0
+31 COMPLETED urgency=4 robot=-1 work_remaining=0
+32 COMPLETED urgency=2 robot=-1 work_remaining=0
+33 COMPLETED urgency=5 robot=-1 work_remaining=0
+34 COMPLETED urgency=3 robot=-1 work_remaining=0
+35 COMPLETED urgency=1 robot=-1 work_remaining=0
+36 COMPLETED urgency=4 robot=-1 work_remaining=0
+37 COMPLETED urgency=2 robot=-1 work_remaining=0
+38 COMPLETED urgency=5 robot=-1 work_remaining=0
+39 COMPLETED urgency=3 robot=-1 work_remaining=0
+40 COMPLETED urgency=1 robot=-1 work_remaining=0
+41 COMPLETED urgency=4 robot=-1 work_remaining=0
+42 COMPLETED urgency=2 robot=-1 work_remaining=0
+43 COMPLETED urgency=5 robot=-1 work_remaining=0
+44 COMPLETED urgency=3 robot=-1 work_remaining=0
+45 COMPLETED urgency=1 robot=-1 work_remaining=0
+46 COMPLETED urgency=4 robot=-1 work_remaining=0
+47 COMPLETED urgency=2 robot=-1 work_remaining=0
+48 COMPLETED urgency=5 robot=-1 work_remaining=0
+49 COMPLETED urgency=3 robot=-1 work_remaining=0
+50 COMPLETED urgency=1 robot=-1 work_remaining=0
+51 COMPLETED urgency=4 robot=-1 work_remaining=0
+52 COMPLETED urgency=2 robot=-1 work_remaining=0
+53 COMPLETED urgency=5 robot=-1 work_remaining=0
+54 COMPLETED urgency=3 robot=-1 work_remaining=0
+55 COMPLETED urgency=1 robot=-1 work_remaining=0
+56 COMPLETED urgency=4 robot=-1 work_remaining=0
+57 COMPLETED urgency=2 robot=-1 work_remaining=0
+58 COMPLETED urgency=5 robot=-1 work_remaining=0
+59 COMPLETED urgency=3 robot=-1 work_remaining=0
+60 COMPLETED urgency=1 robot=-1 work_remaining=0
+61 COMPLETED urgency=4 robot=-1 work_remaining=0
+62 COMPLETED urgency=2 robot=-1 work_remaining=0
+63 COMPLETED urgency=5 robot=-1 work_remaining=0
+64 COMPLETED urgency=3 robot=-1 work_remaining=0
+65 COMPLETED urgency=1 robot=-1 work_remaining=0
+66 COMPLETED urgency=4 robot=-1 work_remaining=0
+67 COMPLETED urgency=2 robot=-1 work_remaining=0
+68 COMPLETED urgency=5 robot=-1 work_remaining=0
+69 COMPLETED urgency=3 robot=-1 work_remaining=0
+70 COMPLETED urgency=1 robot=-1 work_remaining=0
+71 COMPLETED urgency=4 robot=-1 work_remaining=0
+72 COMPLETED urgency=2 robot=-1 work_remaining=0
+73 COMPLETED urgency=5 robot=-1 work_remaining=0
+74 COMPLETED urgency=3 robot=-1 work_remaining=0
+75 COMPLETED urgency=1 robot=-1 work_remaining=0
+76 COMPLETED urgency=4 robot=-1 work_remaining=0
+77 COMPLETED urgency=2 robot=-1 work_remaining=0
+78 COMPLETED urgency=5 robot=-1 work_remaining=0
+79 COMPLETED urgency=3 robot=-1 work_remaining=0
+80 COMPLETED urgency=1 robot=-1 work_remaining=0
+81 COMPLETED urgency=4 robot=-1 work_remaining=0
+82 COMPLETED urgency=2 robot=-1 work_remaining=0
+83 COMPLETED urgency=5 robot=-1 work_remaining=0
+84 COMPLETED urgency=3 robot=-1 work_remaining=0
+85 COMPLETED urgency=1 robot=-1 work_remaining=0
+86 COMPLETED urgency=4 robot=-1 work_remaining=0
+87 COMPLETED urgency=2 robot=-1 work_remaining=0
+88 COMPLETED urgency=5 robot=-1 work_remaining=0
+89 COMPLETED urgency=3 robot=-1 work_remaining=0
+90 COMPLETED urgency=1 robot=-1 work_remaining=0
+91 COMPLETED urgency=4 robot=-1 work_remaining=0
+92 COMPLETED urgency=2 robot=-1 work_remaining=0
+93 COMPLETED urgency=5 robot=-1 work_remaining=0
+94 COMPLETED urgency=3 robot=-1 work_remaining=0
+95 COMPLETED urgency=1 robot=-1 work_remaining=0
+96 COMPLETED urgency=4 robot=-1 work_remaining=0
+97 COMPLETED urgency=2 robot=-1 work_remaining=0
+98 COMPLETED urgency=5 robot=-1 work_remaining=0
+99 COMPLETED urgency=3 robot=-1 work_remaining=0
+100 COMPLETED urgency=1 robot=-1 work_remaining=0
+101 COMPLETED urgency=4 robot=-1 work_remaining=0
+102 COMPLETED urgency=2 robot=-1 work_remaining=0
+103 COMPLETED urgency=5 robot=-1 work_remaining=0
+104 COMPLETED urgency=3 robot=-1 work_remaining=0
+105 COMPLETED urgency=1 robot=-1 work_remaining=0
+106 COMPLETED urgency=4 robot=-1 work_remaining=0
+107 COMPLETED urgency=2 robot=-1 work_remaining=0
+108 COMPLETED urgency=5 robot=-1 work_remaining=0
+109 COMPLETED urgency=3 robot=-1 work_remaining=0
+110 COMPLETED urgency=1 robot=-1 work_remaining=0
+111 COMPLETED urgency=4 robot=-1 work_remaining=0
+112 COMPLETED urgency=2 robot=-1 work_remaining=0
+113 COMPLETED urgency=5 robot=-1 work_remaining=0
+114 COMPLETED urgency=3 robot=-1 work_remaining=0
+115 COMPLETED urgency=1 robot=-1 work_remaining=0
+116 COMPLETED urgency=4 robot=-1 work_remaining=0
+117 COMPLETED urgency=2 robot=-1 work_remaining=0
+118 COMPLETED urgency=5 robot=-1 work_remaining=0
+119 COMPLETED urgency=3 robot=-1 work_remaining=0
+120 COMPLETED urgency=1 robot=-1 work_remaining=0

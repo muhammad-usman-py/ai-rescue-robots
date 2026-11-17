@@ -1,0 +1,27 @@
+SCENARIO unreachable_head
+PARAM max_steps 20
+PARAM speed 1
+PARAM battery_per_cost_unit 1
+PARAM battery_per_work_step 2
+PARAM recharge_per_step 5
+
+LOCATIONS 3
+10 Charger CHARGING
+30 Reachable BUILDING
+70 Isolated BUILDING
+
+CONNECTIONS 2
+7 10 30 1 OPEN
+8 30 70 1 BLOCKED
+
+ROBOTS 1
+9 10 GENERAL 100 100
+
+REQUESTS 2
+42 0 70 MEDICAL 5 1
+43 0 30 FIRE 5 1
+
+EVENTS 1
+8 UNBLOCK 8
+
+END

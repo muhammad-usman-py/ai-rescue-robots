@@ -1,0 +1,19 @@
+NEXT_TICK 30 / 30
+LOCATIONS 4
+1 Charging_A CHARGING UP
+2 Building_A BUILDING
+3 Building_B BUILDING
+4 Building_C BUILDING
+CONNECTIONS 5
+1 1 2 1 OPEN
+2 1 3 2 OPEN
+3 1 4 3 OPEN
+4 2 3 1 OPEN
+5 3 4 1 OPEN
+ROBOTS 2
+1 AVAILABLE location=1 battery=30/30 request=-1 road=-1 remaining_edge_cost=0
+2 AVAILABLE location=1 battery=30/30 request=-1 road=-1 remaining_edge_cost=0
+REQUESTS 3
+1 COMPLETED urgency=4 robot=-1 work_remaining=0
+2 COMPLETED urgency=5 robot=-1 work_remaining=0
+3 COMPLETED urgency=3 robot=-1 work_remaining=0
