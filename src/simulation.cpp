@@ -2,21 +2,21 @@
 #include <ostream>
 #include <stdexcept>
 #include <cmath>
-namespace rescue {
+
 void Simulation::openLog(const char* path) {
     if(tick_!=0) throw std::logic_error("Open log before simulation starts");
     logger_.open(path);
     for(int i=0;i<scenario_.robots.size();++i) {
         const Robot& r=scenario_.robots[i];
         logger_.record(-1,"INITIAL_ROBOT",r.id,-1,scenario_.environment.locations[r.locationIndex].id,
-                       -1,"",name(r.state),r.maxBattery,r.battery,name(r.capability));
+                       -1,"",robotStateName(r.state),r.maxBattery,r.battery,capabilityName(r.capability));
     }
 }
-void Simulation::changeState(int ri,RobotState next,const char* reason) {
+void Simulation::changeState(int ri,int next,const char* reason) {
     Robot& r=scenario_.robots[ri];
     if(r.state==next) return;
     logger_.record(tick_,"ROBOT_STATE",r.id,r.requestIndex<0?-1:scenario_.requests[r.requestIndex].id,
-                   scenario_.environment.locations[r.locationIndex].id,-1,name(r.state),name(next),0,r.battery,reason);
+                   scenario_.environment.locations[r.locationIndex].id,-1,robotStateName(r.state),robotStateName(next),0,r.battery,reason);
     r.state=next;
 }
 void Simulation::release(int ri,const char* reason) {
@@ -24,8 +24,8 @@ void Simulation::release(int ri,const char* reason) {
     if(r.requestIndex==NO_INDEX) return;
     int qi=r.requestIndex; RescueRequest& q=scenario_.requests[qi];
     logger_.record(tick_,"RELEASE",r.id,q.id,scenario_.environment.locations[q.locationIndex].id,
-                   -1,name(q.state),"PENDING",q.workStepsRemaining,r.battery,reason);
-    q.state=RequestState::Pending; q.assignedRobotIndex=NO_INDEX; ++q.releaseCount;
+                   -1,requestStateName(q.state),"PENDING",q.workStepsRemaining,r.battery,reason);
+    q.state=REQUEST_PENDING; q.assignedRobotIndex=NO_INDEX; ++q.releaseCount;
     pending_[q.urgency-1].enqueue(qi);
     r.requestIndex=NO_INDEX; r.routeLength=r.routePosition=0; r.targetIndex=NO_INDEX;
 }
@@ -33,22 +33,22 @@ void Simulation::applyEvent(const Event& ev) {
     Scenario& s=scenario_; Environment& e=s.environment;
     int robot=-1,request=-1,location=-1,road=-1;
     switch(ev.type) {
-    case EventType::Block: case EventType::Unblock: {
+    case EVENT_BLOCK: case EVENT_UNBLOCK: {
         Connection& c=e.connections[ev.targetIndex]; road=c.id;
-        bool open=ev.type==EventType::Unblock;
+        bool open=ev.type==EVENT_UNBLOCK;
         if(c.open!=open) { c.open=open; ++e.revision; }
         break;
     }
-    case EventType::StationDown: case EventType::StationUp: {
+    case EVENT_STATION_DOWN: case EVENT_STATION_UP: {
         Location& l=e.locations[ev.targetIndex]; location=l.id;
-        bool online=ev.type==EventType::StationUp;
+        bool online=ev.type==EVENT_STATION_UP;
         if(l.stationOnline!=online) { l.stationOnline=online; ++e.revision; }
         break;
     }
-    case EventType::SetUrgency: {
+    case EVENT_SET_URGENCY: {
         RescueRequest& q=s.requests[ev.targetIndex]; request=q.id;
         if(!isTerminal(q.state) && q.urgency!=ev.value) {
-            if(q.state==RequestState::Pending) {
+            if(q.state==REQUEST_PENDING) {
                 if(!pending_[q.urgency-1].remove(ev.targetIndex)) throw std::logic_error("Missing pending urgency entry");
                 pending_[ev.value-1].enqueue(ev.targetIndex);
             }
@@ -56,29 +56,29 @@ void Simulation::applyEvent(const Event& ev) {
         }
         break;
     }
-    case EventType::RobotOffline: {
+    case EVENT_ROBOT_OFFLINE: {
         Robot& r=s.robots[ev.targetIndex]; robot=r.id;
-        if(r.state!=RobotState::Offline) {
+        if(r.state!=ROBOT_OFFLINE) {
             release(ev.targetIndex,"robot offline; completed work retained");
             r.routeLength=r.routePosition=0; r.targetIndex=NO_INDEX;
-            changeState(ev.targetIndex,RobotState::Offline,"scheduled offline event");
+            changeState(ev.targetIndex,ROBOT_OFFLINE,"scheduled offline event");
         }
         break;
     }
-    case EventType::RobotOnline: {
+    case EVENT_ROBOT_ONLINE: {
         Robot& r=s.robots[ev.targetIndex]; robot=r.id;
-        if(r.state==RobotState::Offline)
-            changeState(ev.targetIndex,r.currentRoadIndex==NO_INDEX?RobotState::Available:RobotState::Returning,
+        if(r.state==ROBOT_OFFLINE)
+            changeState(ev.targetIndex,r.currentRoadIndex==NO_INDEX?ROBOT_AVAILABLE:ROBOT_RETURNING,
                         "online; finish retained crossing without old assignment");
         break;
     }
     }
-    logger_.record(tick_,name(ev.type),robot,request,location,road,"","",ev.value,-1,"scheduled event applied in file order");
+    logger_.record(tick_,eventTypeName(ev.type),robot,request,location,road,"","",ev.value,-1,"scheduled event applied in file order");
 }
 void Simulation::consume(Robot& r,double energy) {
     if(!std::isfinite(energy) || energy<0 || energy>r.battery+EPS)
         throw std::logic_error("Battery constraint violated");
-    // Only round-off may exceed the stored battery by EPS.
+    
     if(energy>r.battery) energy=r.battery;
     r.battery-=energy; r.batteryConsumed+=energy;
 }
@@ -88,7 +88,7 @@ bool Simulation::prepareTaskRoute(int ri) {
     if(r.routeRevision!=e.revision) {
         RouteMap map; Pathfinder().shortestPaths(e,r.locationIndex,map);
         if(map.distance[q.locationIndex]>=INF) {
-            release(ri,"no route after environment change"); changeState(ri,RobotState::Available,"route unavailable"); return false;
+            release(ri,"no route after environment change"); changeState(ri,ROBOT_AVAILABLE,"route unavailable"); return false;
         }
         Dispatcher::installRoute(r,e,q.locationIndex,map);
         logger_.record(tick_,"REROUTE",r.id,q.id,e.locations[r.locationIndex].id,-1,"","",map.distance[q.locationIndex],r.battery,"environment revision changed");
@@ -99,27 +99,27 @@ bool Simulation::prepareTaskRoute(int ri) {
     double needed=(distance+reserve)*s.parameters.batteryPerCostUnit+
                   q.workStepsRemaining*s.parameters.batteryPerWorkStep;
     if(reserve>=INF || needed>r.battery+EPS) {
-        release(ri,"task or charger reserve no longer feasible"); changeState(ri,RobotState::Available,"energy plan invalidated"); return false;
+        release(ri,"task or charger reserve no longer feasible"); changeState(ri,ROBOT_AVAILABLE,"energy plan invalidated"); return false;
     }
     return true;
 }
 void Simulation::sendToCharger(int ri) {
     Scenario& s=scenario_; Robot& r=s.robots[ri]; Environment& e=s.environment;
     r.routeLength=r.routePosition=0; r.targetIndex=NO_INDEX;
-    if(r.battery>=r.maxBattery-EPS) { changeState(ri,RobotState::Available,"battery full"); return; }
+    if(r.battery>=r.maxBattery-EPS) { changeState(ri,ROBOT_AVAILABLE,"battery full"); return; }
     int target=chargers_.charger[r.locationIndex];
     double distance=chargers_.distance[r.locationIndex];
     if(target==NO_INDEX || distance*s.parameters.batteryPerCostUnit>r.battery+EPS) {
-        changeState(ri,RobotState::Available,"no reachable affordable operating charger");
+        changeState(ri,ROBOT_AVAILABLE,"no reachable affordable operating charger");
         logger_.record(tick_,"WAIT_CHARGER",r.id,-1,e.locations[r.locationIndex].id,-1,"","",0,r.battery,"wait safely; reconsider next tick");
         return;
     }
     if(target==r.locationIndex) {
-        r.targetIndex=target; changeState(ri,RobotState::Recharging,"at operating charger"); return;
+        r.targetIndex=target; changeState(ri,ROBOT_RECHARGING,"at operating charger"); return;
     }
     RouteMap paths; Pathfinder().shortestPaths(e,r.locationIndex,paths);
     Dispatcher::installRoute(r,e,target,paths);
-    changeState(ri,RobotState::Returning,"seek closest operating charger");
+    changeState(ri,ROBOT_RETURNING,"seek closest operating charger");
     logger_.record(tick_,"CHARGER_ROUTE",r.id,-1,e.locations[target].id,-1,"","",distance,r.battery,"minimum cost then station ID");
 }
 void Simulation::arrive(int ri) {
@@ -128,13 +128,13 @@ void Simulation::arrive(int ri) {
         RescueRequest& q=s.requests[r.requestIndex];
         if(q.firstArrivalTime==NO_INDEX) q.firstArrivalTime=tick_;
         logger_.record(tick_,"TASK_START",r.id,q.id,e.locations[r.locationIndex].id,-1,
-                       name(q.state),"IN_PROGRESS",q.workStepsRemaining,r.battery,"work begins on following tick");
-        q.state=RequestState::InProgress; changeState(ri,RobotState::Performing,"at request location");
+                       requestStateName(q.state),"IN_PROGRESS",q.workStepsRemaining,r.battery,"work begins on following tick");
+        q.state=REQUEST_IN_PROGRESS; changeState(ri,ROBOT_PERFORMING,"at request location");
     } else if(r.requestIndex==NO_INDEX && r.locationIndex==r.targetIndex &&
-              e.locations[r.locationIndex].type==LocationType::Charging && e.locations[r.locationIndex].stationOnline) {
-        changeState(ri,RobotState::Recharging,"arrived at charger; recharge next tick");
+              e.locations[r.locationIndex].type==LOCATION_CHARGING && e.locations[r.locationIndex].stationOnline) {
+        changeState(ri,ROBOT_RECHARGING,"arrived at charger; recharge next tick");
     } else if(r.requestIndex==NO_INDEX && r.targetIndex==NO_INDEX) {
-        changeState(ri,RobotState::Available,"finished crossing after online recovery");
+        changeState(ri,ROBOT_AVAILABLE,"finished crossing after online recovery");
     }
 }
 void Simulation::move(int ri) {
@@ -152,7 +152,7 @@ void Simulation::move(int ri) {
                        e.locations[r.locationIndex].id,c.id,"","",c.cost,r.battery,"road open at entry");
     }
     const Connection& c=e.connections[r.currentRoadIndex];
-    // Count ticks explicitly: repeated decimal subtraction must not add a tick.
+    
     double progress=r.edgeTicksRemaining==1?r.edgeCostRemaining:
                     (s.parameters.speed<r.edgeCostRemaining?s.parameters.speed:r.edgeCostRemaining);
     consume(r,progress*s.parameters.batteryPerCostUnit);
@@ -170,39 +170,39 @@ void Simulation::move(int ri) {
 }
 void Simulation::advance(int ri) {
     Scenario& s=scenario_; Robot& r=s.robots[ri]; Environment& e=s.environment;
-    if(r.state==RobotState::Offline) return;
+    if(r.state==ROBOT_OFFLINE) return;
     ++r.onlineTicks;
-    // A previously entered edge can finish even after closure or online recovery.
+    
     if(r.currentRoadIndex!=NO_INDEX) { move(ri); return; }
     switch(r.state) {
-    case RobotState::Travelling:
+    case ROBOT_TRAVELLING:
         if(!prepareTaskRoute(ri)) return;
         if(r.locationIndex==r.targetIndex) arrive(ri); else move(ri);
         return;
-    case RobotState::Performing: {
+    case ROBOT_PERFORMING: {
         if(!prepareTaskRoute(ri)) return;
         RescueRequest& q=s.requests[r.requestIndex];
         consume(r,s.parameters.batteryPerWorkStep); ++r.workTicks; --q.workStepsRemaining;
         logger_.record(tick_,"WORK",r.id,q.id,e.locations[r.locationIndex].id,-1,"","",1,r.battery,"one work step");
         if(q.workStepsRemaining==0) {
-            q.state=RequestState::Completed; q.completionTime=tick_; q.assignedRobotIndex=NO_INDEX;
+            q.state=REQUEST_COMPLETED; q.completionTime=tick_; q.assignedRobotIndex=NO_INDEX;
             logger_.record(tick_,"COMPLETE",r.id,q.id,e.locations[r.locationIndex].id,-1,"IN_PROGRESS","COMPLETED",0,r.battery,"completed exactly once");
             r.requestIndex=NO_INDEX; r.targetIndex=NO_INDEX; r.routeLength=r.routePosition=0;
-            changeState(ri,RobotState::Available,"rescue completed");
+            changeState(ri,ROBOT_AVAILABLE,"rescue completed");
         }
         return;
     }
-    case RobotState::Returning:
+    case ROBOT_RETURNING:
         if(r.routeRevision!=e.revision || r.targetIndex==NO_INDEX || !e.locations[r.targetIndex].stationOnline) {
             sendToCharger(ri);
-            if(r.state!=RobotState::Returning) return;
+            if(r.state!=ROBOT_RETURNING) return;
         }
         if(r.locationIndex==r.targetIndex) arrive(ri); else move(ri);
         return;
-    case RobotState::Recharging: {
+    case ROBOT_RECHARGING: {
         const Location& l=e.locations[r.locationIndex];
-        if(l.type!=LocationType::Charging || !l.stationOnline) {
-            changeState(ri,RobotState::Available,"charger down"); return;
+        if(l.type!=LOCATION_CHARGING || !l.stationOnline) {
+            changeState(ri,ROBOT_AVAILABLE,"charger down"); return;
         }
         double gain=r.maxBattery-r.battery;
         if(gain>s.parameters.rechargePerStep) gain=s.parameters.rechargePerStep;
@@ -210,10 +210,10 @@ void Simulation::advance(int ri) {
             r.battery+=gain; r.energyRecharged+=gain; ++r.chargingTicks;
             logger_.record(tick_,"RECHARGE",r.id,-1,l.id,-1,"","",gain,r.battery,"operating charger");
         }
-        if(r.battery>=r.maxBattery-EPS) changeState(ri,RobotState::Available,"recharge complete");
+        if(r.battery>=r.maxBattery-EPS) changeState(ri,ROBOT_AVAILABLE,"recharge complete");
         return;
     }
-    case RobotState::Available: case RobotState::Offline: return;
+    case ROBOT_AVAILABLE: case ROBOT_OFFLINE: return;
     }
 }
 bool Simulation::step() {
@@ -223,16 +223,16 @@ bool Simulation::step() {
         applyEvent(s.events[s.eventOrder[eventCursor_++]]);
     while(arrivalCursor_<s.arrivalOrder.size() && s.requests[s.arrivalOrder[arrivalCursor_]].reportTime==tick_) {
         int qi=s.arrivalOrder[arrivalCursor_++]; RescueRequest& q=s.requests[qi];
-        q.state=RequestState::Pending; pending_[q.urgency-1].enqueue(qi);
+        q.state=REQUEST_PENDING; pending_[q.urgency-1].enqueue(qi);
         logger_.record(tick_,"REQUEST_ARRIVAL",-1,q.id,s.environment.locations[q.locationIndex].id,-1,
-                       "FUTURE","PENDING",q.urgency,-1,name(q.category));
+                       "FUTURE","PENDING",q.urgency,-1,categoryName(q.category));
     }
     if(chargerRevision_!=s.environment.revision) {
         Pathfinder().chargerPaths(s.environment,chargers_); chargerRevision_=s.environment.revision;
     }
     for(int i=0;i<s.robots.size();++i) advance(i);
     dispatcher_.assign(s,pending_,tick_,chargers_,logger_);
-    for(int i=0;i<s.robots.size();++i) if(s.robots[i].state==RobotState::Available) sendToCharger(i);
+    for(int i=0;i<s.robots.size();++i) if(s.robots[i].state==ROBOT_AVAILABLE) sendToCharger(i);
     checkInvariants();
     logger_.record(tick_,"TICK_END");
     ++tick_;
@@ -247,7 +247,7 @@ void Simulation::printState(std::ostream& out) const {
     out << "ROBOTS " << s.robots.size() << '\n';
     for(int i=0;i<s.robots.size();++i) {
         const Robot& r=s.robots[i];
-        out << r.id << ' ' << name(r.state) << " location=" << s.environment.locations[r.locationIndex].id
+        out << r.id << ' ' << robotStateName(r.state) << " location=" << s.environment.locations[r.locationIndex].id
             << " battery=" << r.battery << '/' << r.maxBattery
             << " request=" << (r.requestIndex<0?-1:s.requests[r.requestIndex].id)
             << " road=" << (r.currentRoadIndex<0?-1:s.environment.connections[r.currentRoadIndex].id)
@@ -256,7 +256,7 @@ void Simulation::printState(std::ostream& out) const {
     out << "REQUESTS " << s.requests.size() << '\n';
     for(int i=0;i<s.requests.size();++i) {
         const RescueRequest& q=s.requests[i];
-        out << q.id << ' ' << name(q.state) << " urgency=" << q.urgency
+        out << q.id << ' ' << requestStateName(q.state) << " urgency=" << q.urgency
             << " robot=" << (q.assignedRobotIndex<0?-1:s.robots[q.assignedRobotIndex].id)
             << " work_remaining=" << q.workStepsRemaining << '\n';
     }
@@ -267,19 +267,19 @@ void Simulation::checkInvariants() const {
     for(int u=0;u<5;++u) for(const PendingNode* n=pending_[u].front();n;n=n->next) {
         if(n->requestIndex<0 || n->requestIndex>=s.requests.size()) throw std::logic_error("Invalid queued index");
         const RescueRequest& q=s.requests[n->requestIndex];
-        if(q.urgency!=u+1 || q.state!=RequestState::Pending || ++membership[n->requestIndex]!=1)
+        if(q.urgency!=u+1 || q.state!=REQUEST_PENDING || ++membership[n->requestIndex]!=1)
             throw std::logic_error("Invalid pending queue membership");
     }
     for(int i=0;i<s.requests.size();++i) {
         const RescueRequest& q=s.requests[i];
-        if((q.state==RequestState::Pending)!=(membership[i]==1)) throw std::logic_error("Pending request lost");
-        bool owned=q.state==RequestState::Assigned || q.state==RequestState::InProgress;
+        if((q.state==REQUEST_PENDING)!=(membership[i]==1)) throw std::logic_error("Pending request lost");
+        bool owned=q.state==REQUEST_ASSIGNED || q.state==REQUEST_IN_PROGRESS;
         if(owned) {
             if(q.assignedRobotIndex<0 || q.assignedRobotIndex>=s.robots.size() ||
                 s.robots[q.assignedRobotIndex].requestIndex!=i) throw std::logic_error("Broken request ownership");
         } else if(q.assignedRobotIndex!=NO_INDEX) throw std::logic_error("Unexpected request owner");
         if(q.workStepsRemaining<0 || q.workStepsRemaining>q.durationSteps ||
-            (q.state==RequestState::Completed && (q.workStepsRemaining!=0 || q.completionTime<0)))
+            (q.state==REQUEST_COMPLETED && (q.workStepsRemaining!=0 || q.completionTime<0)))
             throw std::logic_error("Invalid work lifecycle");
     }
     for(int i=0;i<s.robots.size();++i) {
@@ -291,10 +291,9 @@ void Simulation::checkInvariants() const {
             if(r.requestIndex<0 || r.requestIndex>=s.requests.size()) throw std::logic_error("Invalid robot request");
             const RescueRequest& q=s.requests[r.requestIndex];
             if(q.assignedRobotIndex!=i || !canServe(r.capability,q.category) ||
-                (r.state!=RobotState::Travelling && r.state!=RobotState::Performing)) throw std::logic_error("Invalid robot assignment");
-            if(r.state==RobotState::Performing && (r.locationIndex!=q.locationIndex || r.currentRoadIndex!=-1))
+                (r.state!=ROBOT_TRAVELLING && r.state!=ROBOT_PERFORMING)) throw std::logic_error("Invalid robot assignment");
+            if(r.state==ROBOT_PERFORMING && (r.locationIndex!=q.locationIndex || r.currentRoadIndex!=-1))
                 throw std::logic_error("Work away from target");
-        } else if(r.state==RobotState::Travelling || r.state==RobotState::Performing) throw std::logic_error("Task state without task");
+        } else if(r.state==ROBOT_TRAVELLING || r.state==ROBOT_PERFORMING) throw std::logic_error("Task state without task");
     }
-}
 }

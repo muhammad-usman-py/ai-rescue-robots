@@ -1,6 +1,6 @@
 #include "pending_queue.h"
 #include <stdexcept>
-namespace rescue {
+
 PendingQueue::~PendingQueue() {
     while(head_) { PendingNode* next=head_->next; delete head_; head_=next; }
 }
@@ -9,7 +9,7 @@ bool PendingQueue::contains(int index) const {
     return false;
 }
 void PendingQueue::enqueue(int index) {
-    // Callers enforce single membership; invariant checks verify it each tick.
+    
     if(index<0) throw std::invalid_argument("Negative request index");
     PendingNode* n=new PendingNode{index,nullptr};
     if(tail_) tail_->next=n; else head_=n;
@@ -24,5 +24,4 @@ bool PendingQueue::remove(int index) {
         delete n; return true;
     }
     return false;
-}
 }

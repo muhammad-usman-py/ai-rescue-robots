@@ -3,7 +3,7 @@
 #include "robot.h"
 #include "rescue_request.h"
 #include "event.h"
-namespace rescue {
+
 class Scenario {
 public:
     char name[TEXT_CAPACITY]={};
@@ -21,4 +21,3 @@ public:
     int findRequestIndex(int id) const;
     void sortDueRecords();
 };
-}

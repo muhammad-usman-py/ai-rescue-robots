@@ -1,6 +1,6 @@
 #include "pathfinder.h"
 #include <stdexcept>
-namespace rescue {
+
 void RouteMap::reset(int n) {
     distance.reset(n); predecessorLocation.reset(n); predecessorConnection.reset(n); charger.reset(n);
     for(int i=0;i<n;++i) {
@@ -24,7 +24,7 @@ void Pathfinder::solve(const Environment& e, RouteMap& m) const {
             double candidate=m.distance[u]+c.cost;
             bool better=candidate<m.distance[v];
             if(candidate==m.distance[v]) {
-                // Equal distance: smallest charger ID, then predecessor road ID.
+                
                 int oldRoot=m.charger[v], newRoot=m.charger[u];
                 if(newRoot!=NO_INDEX && (oldRoot==NO_INDEX ||
                     e.locations[newRoot].id<e.locations[oldRoot].id)) better=true;
@@ -44,7 +44,7 @@ void Pathfinder::shortestPaths(const Environment& e,int source,RouteMap& m) cons
 }
 void Pathfinder::chargerPaths(const Environment& e,RouteMap& m) const {
     m.reset(e.locations.size());
-    for(int i=0;i<e.locations.size();++i) if(e.locations[i].type==LocationType::Charging && e.locations[i].stationOnline) {
+    for(int i=0;i<e.locations.size();++i) if(e.locations[i].type==LOCATION_CHARGING && e.locations[i].stationOnline) {
         m.distance[i]=0; m.charger[i]=i;
     }
     solve(e,m);
@@ -62,5 +62,4 @@ int Pathfinder::reconstruct(const Environment& e,const RouteMap& m,int source,in
     }
     for(int i=0;i<length/2;++i) { int x=roads[i]; roads[i]=roads[length-1-i]; roads[length-1-i]=x; }
     return length;
-}
 }

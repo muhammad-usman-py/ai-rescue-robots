@@ -1,10 +1,9 @@
 #include "robot.h"
-namespace rescue {
-bool canServe(Capability c, Category q) {
-    if(c==Capability::General) return true;
-    return (c==Capability::Medical && q==Category::Medical) ||
-           (c==Capability::Fire && q==Category::Fire) ||
-           (c==Capability::Supply && q==Category::Supply) ||
-           (c==Capability::Search && q==Category::Search);
-}
+
+bool canServe(int c, int q) {
+    if(c==CAPABILITY_GENERAL) return true;
+    return (c==CAPABILITY_MEDICAL && q==CATEGORY_MEDICAL) ||
+           (c==CAPABILITY_FIRE && q==CATEGORY_FIRE) ||
+           (c==CAPABILITY_SUPPLY && q==CATEGORY_SUPPLY) ||
+           (c==CAPABILITY_SEARCH && q==CATEGORY_SEARCH);
 }

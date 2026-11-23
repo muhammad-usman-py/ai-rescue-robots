@@ -8,7 +8,7 @@
 #include <chrono>
 #include <filesystem>
 #include <stdexcept>
-namespace {
+
 void help() {
     std::cout << "AI Rescue Robots - C++17 disaster-response simulator\n"
               << "Usage: rescue_sim --run FILE [--output PREFIX]\n"
@@ -22,7 +22,7 @@ void outputPath(char* dest,std::size_t cap,const char* prefix,const char* suffix
     int n=std::snprintf(dest,cap,"%s%s",prefix,suffix);
     if(n<0 || static_cast<std::size_t>(n)>=cap) throw std::runtime_error("Output path too long");
 }
-}
+
 int main(int argc,char* argv[]) {
     if(argc==1 || (argc==2 && std::strcmp(argv[1],"--help")==0)) { help(); return 0; }
     bool run=argc>=3 && std::strcmp(argv[1],"--run")==0;
@@ -33,7 +33,7 @@ int main(int argc,char* argv[]) {
         std::cerr << "Invalid arguments. Use --help.\n"; return 2;
     }
     try {
-        rescue::Scenario scenario; rescue::ScenarioLoader().load(argv[2],scenario);
+        Scenario scenario; ScenarioLoader().load(argv[2],scenario);
         if(validate) {
             std::cout << "VALID " << scenario.name << ": " << scenario.environment.locations.size()
                       << " locations, " << scenario.environment.connections.size() << " roads, "
@@ -45,7 +45,7 @@ int main(int argc,char* argv[]) {
         outputPath(logPath,sizeof(logPath),prefix,"_events.csv");
         outputPath(summaryPath,sizeof(summaryPath),prefix,"_summary.csv");
         outputPath(statePath,sizeof(statePath),prefix,"_state.txt");
-        // Prevent an explicit output choice from overwriting the input itself.
+        
         const char* outputPaths[]={logPath,summaryPath,statePath};
         for(const char* p : outputPaths) {
             if(std::filesystem::weakly_canonical(p)==std::filesystem::weakly_canonical(argv[2]))
@@ -53,7 +53,7 @@ int main(int argc,char* argv[]) {
         }
         auto parent=std::filesystem::path(logPath).parent_path();
         if(!parent.empty()) std::filesystem::create_directories(parent);
-        rescue::Simulation simulation(scenario); simulation.openLog(logPath);
+        Simulation simulation(scenario); simulation.openLog(logPath);
         double elapsed=0;
         if(run) {
             auto start=std::chrono::steady_clock::now(); simulation.run();
@@ -69,17 +69,17 @@ int main(int argc,char* argv[]) {
                 auto start=std::chrono::steady_clock::now();
                 if(std::strcmp(command,"step")==0) {
                     if(!simulation.step()) std::cout << "Horizon already reached.\n";
-                    rescue::Statistics().printSummary(scenario,simulation.ticks(),std::cout);
+                    Statistics().printSummary(scenario,simulation.ticks(),std::cout);
                 } else if(std::strcmp(command,"run")==0) simulation.run();
                 else std::cout << "Use step, run, state, or quit.\n";
                 elapsed+=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
             }
         }
         simulation.flush();
-        rescue::Statistics().writeSummary(scenario,simulation.ticks(),elapsed,summaryPath);
+        Statistics().writeSummary(scenario,simulation.ticks(),elapsed,summaryPath);
         std::ofstream state(statePath); if(!state) throw std::runtime_error("Cannot open state file");
         simulation.printState(state); state.flush(); if(!state) throw std::runtime_error("State file write failed");
-        rescue::Statistics().printSummary(scenario,simulation.ticks(),std::cout);
+        Statistics().printSummary(scenario,simulation.ticks(),std::cout);
         std::cout << "Saved: " << logPath << ", " << summaryPath << ", " << statePath << '\n';
     } catch(const std::exception& error) { std::cerr << "Error: " << error.what() << '\n'; return 1; }
     return 0;

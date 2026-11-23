@@ -4,8 +4,7 @@
 #include <iomanip>
 #include <locale>
 #include <stdexcept>
-namespace rescue {
-namespace {
+
 struct Totals {
     int states[6]={},responded=0,maxResponse=0,conflicts=0,assignments=0,releases=0,reassignments=0;
     long long responseTotal=0,online=0,active=0;
@@ -14,7 +13,7 @@ struct Totals {
 Totals collect(const Scenario& s) {
     Totals t;
     for(int i=0;i<s.requests.size();++i) {
-        const RescueRequest& q=s.requests[i]; ++t.states[static_cast<int>(q.state)];
+        const RescueRequest& q=s.requests[i]; ++t.states[q.state];
         if(q.firstArrivalTime>=0) {
             int response=q.firstArrivalTime-q.reportTime;
             ++t.responded; t.responseTotal+=response; if(response>t.maxResponse) t.maxResponse=response;
@@ -29,12 +28,12 @@ Totals collect(const Scenario& s) {
     }
     return t;
 }
-}
+
 void Statistics::printSummary(const Scenario& s,int ticks,std::ostream& out) const {
     Totals t=collect(s);
     out << "Scenario: " << s.name << " | ticks: " << ticks << '/' << s.parameters.maxSteps << '\n'
-        << "Completed: " << t.states[4] << " | failed: " << t.states[5]
-        << " | remaining: " << s.requests.size()-t.states[4]-t.states[5] << '\n'
+        << "Completed: " << t.states[REQUEST_COMPLETED] << " | failed: " << t.states[REQUEST_FAILED]
+        << " | remaining: " << s.requests.size()-t.states[REQUEST_COMPLETED]-t.states[REQUEST_FAILED] << '\n'
         << "Average response: " << (t.responded?static_cast<double>(t.responseTotal)/t.responded:0)
         << " | max response: " << t.maxResponse << " | responded: " << t.responded << '\n'
         << "Movement cost: " << t.distance << " | battery consumed: " << t.consumed
@@ -48,8 +47,8 @@ void Statistics::writeSummary(const Scenario& s,int ticks,double seconds,const c
     out << "ticks_executed," << ticks << "\nmax_steps," << s.parameters.maxSteps
         << "\nlocations," << s.environment.locations.size() << "\nconnections," << s.environment.connections.size()
         << "\nrobots," << s.robots.size() << "\nrequests," << s.requests.size() << '\n';
-    for(int i=0;i<6;++i) out << name(static_cast<RequestState>(i)) << ',' << t.states[i] << '\n';
-    out << "remaining," << s.requests.size()-t.states[4]-t.states[5]
+    for(int i=0;i<6;++i) out << requestStateName(i) << ',' << t.states[i] << '\n';
+    out << "remaining," << s.requests.size()-t.states[REQUEST_COMPLETED]-t.states[REQUEST_FAILED]
         << "\nresponded," << t.responded
         << "\naverage_response_ticks," << (t.responded?static_cast<double>(t.responseTotal)/t.responded:0)
         << "\nmax_response_ticks," << t.maxResponse
@@ -68,5 +67,4 @@ void Statistics::writeSummary(const Scenario& s,int ticks,double seconds,const c
             << "robot_" << r.id << "_final_battery," << r.battery << '\n';
     }
     out.flush(); if(!out) throw std::runtime_error("Summary write failed");
-}
 }

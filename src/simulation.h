@@ -4,7 +4,7 @@
 #include "dispatcher.h"
 #include "event_logger.h"
 #include <iosfwd>
-namespace rescue {
+
 class Simulation {
     Scenario& scenario_;
     int tick_=0, arrivalCursor_=0, eventCursor_=0, chargerRevision_=-1;
@@ -12,7 +12,7 @@ class Simulation {
     Dispatcher dispatcher_;
     EventLogger logger_;
     RouteMap chargers_;
-    void changeState(int ri,RobotState state,const char* reason);
+    void changeState(int ri,int state,const char* reason);
     void release(int ri,const char* reason);
     void applyEvent(const Event& event);
     void advance(int ri);
@@ -32,4 +32,3 @@ public:
     void checkInvariants() const;
     void flush() { logger_.flush(); }
 };
-}

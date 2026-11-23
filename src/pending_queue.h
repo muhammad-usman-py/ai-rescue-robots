@@ -1,5 +1,5 @@
 #pragma once
-namespace rescue {
+
 struct PendingNode { int requestIndex; PendingNode* next; };
 class PendingQueue {
     PendingNode* head_=nullptr;
@@ -14,4 +14,3 @@ public:
     bool contains(int requestIndex) const;
     const PendingNode* front() const { return head_; }
 };
-}

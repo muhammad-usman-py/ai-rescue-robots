@@ -2,7 +2,7 @@
 #include <iomanip>
 #include <locale>
 #include <stdexcept>
-namespace rescue {
+
 void EventLogger::open(const char* path) {
     stream_.open(path);
     if(!stream_) throw std::runtime_error("Cannot open event log");
@@ -17,7 +17,7 @@ void EventLogger::quoted(const char* value) {
 }
 void EventLogger::record(int tick,const char* type,int robot,int request,int location,int road,
                          const char* before,const char* after,double value,double battery,const char* reason) {
-    if(!stream_.is_open()) return; // In-memory unit tests may run without a log.
+    if(!stream_.is_open()) return; 
     stream_ << tick << ','; quoted(type);
     stream_ << ',' << robot << ',' << request << ',' << location << ',' << road << ',';
     quoted(before); stream_ << ','; quoted(after);
@@ -26,5 +26,4 @@ void EventLogger::record(int tick,const char* type,int robot,int request,int loc
 }
 void EventLogger::flush() {
     if(stream_.is_open()) { stream_.flush(); if(!stream_) throw std::runtime_error("Event log flush failed"); }
-}
 }

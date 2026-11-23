@@ -1,15 +1,43 @@
 #pragma once
-namespace rescue {
-constexpr int NO_INDEX = -1;
-constexpr int TEXT_CAPACITY = 128;
-constexpr double INF = 1e100;
-constexpr double EPS = 1e-8;
-enum class LocationType { Junction, Building, Hospital, Depot, Charging, Command };
-enum class Capability { Medical, Fire, Supply, Search, General };
-enum class Category { Medical, Fire, Supply, Search };
-enum class RobotState { Available, Travelling, Performing, Returning, Recharging, Offline };
-enum class RequestState { Future, Pending, Assigned, InProgress, Completed, Failed };
-enum class EventType { Block, Unblock, StationDown, StationUp, SetUrgency, RobotOffline, RobotOnline };
+
+const int NO_INDEX = -1;
+const int TEXT_CAPACITY = 128;
+const double INF = 1e100;
+const double EPS = 1e-8;
+const int LOCATION_JUNCTION = 0;
+const int LOCATION_BUILDING = 1;
+const int LOCATION_HOSPITAL = 2;
+const int LOCATION_DEPOT = 3;
+const int LOCATION_CHARGING = 4;
+const int LOCATION_COMMAND = 5;
+const int CAPABILITY_MEDICAL = 0;
+const int CAPABILITY_FIRE = 1;
+const int CAPABILITY_SUPPLY = 2;
+const int CAPABILITY_SEARCH = 3;
+const int CAPABILITY_GENERAL = 4;
+const int CATEGORY_MEDICAL = 0;
+const int CATEGORY_FIRE = 1;
+const int CATEGORY_SUPPLY = 2;
+const int CATEGORY_SEARCH = 3;
+const int ROBOT_AVAILABLE = 0;
+const int ROBOT_TRAVELLING = 1;
+const int ROBOT_PERFORMING = 2;
+const int ROBOT_RETURNING = 3;
+const int ROBOT_RECHARGING = 4;
+const int ROBOT_OFFLINE = 5;
+const int REQUEST_FUTURE = 0;
+const int REQUEST_PENDING = 1;
+const int REQUEST_ASSIGNED = 2;
+const int REQUEST_IN_PROGRESS = 3;
+const int REQUEST_COMPLETED = 4;
+const int REQUEST_FAILED = 5;
+const int EVENT_BLOCK = 0;
+const int EVENT_UNBLOCK = 1;
+const int EVENT_STATION_DOWN = 2;
+const int EVENT_STATION_UP = 3;
+const int EVENT_SET_URGENCY = 4;
+const int EVENT_ROBOT_OFFLINE = 5;
+const int EVENT_ROBOT_ONLINE = 6;
 struct Parameters {
     int maxSteps = 0;
     double speed = 0;
@@ -17,10 +45,9 @@ struct Parameters {
     double batteryPerWorkStep = 0;
     double rechargePerStep = 0;
 };
-const char* name(LocationType value);
-const char* name(Capability value);
-const char* name(Category value);
-const char* name(RobotState value);
-const char* name(RequestState value);
-const char* name(EventType value);
-}
+const char* locationTypeName(int value);
+const char* capabilityName(int value);
+const char* categoryName(int value);
+const char* robotStateName(int value);
+const char* requestStateName(int value);
+const char* eventTypeName(int value);

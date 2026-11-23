@@ -1,6 +1,6 @@
 #include "environment.h"
 #include <ostream>
-namespace rescue {
+
 void Environment::clearAdjacency() noexcept {
     for (int i=0;i<neighbors.size();++i) {
         NeighborNode* node=neighbors[i];
@@ -34,8 +34,8 @@ void Environment::print(std::ostream& out) const {
     out << "LOCATIONS " << locations.size() << '\n';
     for(int i=0;i<locations.size();++i) {
         const Location& l=locations[i];
-        out << l.id << ' ' << l.name << ' ' << name(l.type);
-        if(l.type==LocationType::Charging) out << (l.stationOnline?" UP":" DOWN");
+        out << l.id << ' ' << l.name << ' ' << locationTypeName(l.type);
+        if(l.type==LOCATION_CHARGING) out << (l.stationOnline?" UP":" DOWN");
         out << '\n';
     }
     out << "CONNECTIONS " << connections.size() << '\n';
@@ -44,5 +44,4 @@ void Environment::print(std::ostream& out) const {
         out << c.id << ' ' << locations[c.fromIndex].id << ' ' << locations[c.toIndex].id
             << ' ' << c.cost << ' ' << (c.open?"OPEN":"BLOCKED") << '\n';
     }
-}
 }

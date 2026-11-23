@@ -6,7 +6,7 @@ Headers define shared records and interfaces; the matching cpp implements behavi
 | --- | --- |
 | main.cpp | Validates CLI, loads scenario, selects run/interactive/validate, saves results. |
 | array.h | Student-owned exact-size dynamic array, cleanup and ownership swap. |
-| types.h/.cpp | Common enums, settings, sentinel values and readable names. |
+| types.h/.cpp | Named integer constants, settings, sentinel values and readable-name functions. |
 | environment.h/.cpp | Locations/roads, linked neighbor lists, ID resolution, state display. |
 | robot.h/.cpp | Robot state, battery, partial crossing, owned route, counters and capability check. |
 | rescue_request.h/.cpp | Request lifecycle/progress/owner/timestamps/counters and terminal-state check. |

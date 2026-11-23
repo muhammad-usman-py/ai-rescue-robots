@@ -2,11 +2,11 @@
 #include "types.h"
 #include "array.h"
 #include <iosfwd>
-namespace rescue {
+
 struct Location {
     int id = 0;
     char name[TEXT_CAPACITY] = {};
-    LocationType type = LocationType::Junction;
+    int type = LOCATION_JUNCTION;
     bool stationOnline = true;
 };
 struct Connection {
@@ -27,7 +27,7 @@ public:
     Array<Location> locations;
     Array<Connection> connections;
     Array<NeighborNode*> neighbors;
-    int revision = 0; // Invalidates cached routes after roads or chargers change.
+    int revision = 0; 
     Environment() = default;
     ~Environment();
     Environment(const Environment&) = delete;
@@ -38,4 +38,3 @@ public:
     int findConnectionIndex(int id) const;
     void print(std::ostream& out) const;
 };
-}

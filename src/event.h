@@ -1,9 +1,8 @@
 #pragma once
 #include "types.h"
-namespace rescue {
+
 struct Event {
     int time=0;
-    EventType type=EventType::Block;
+    int type=EVENT_BLOCK;
     int targetIndex=NO_INDEX, value=0, fileOrder=0;
 };
-}

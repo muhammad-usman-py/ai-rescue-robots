@@ -1,6 +1,6 @@
 #pragma once
 #include <fstream>
-namespace rescue {
+
 class EventLogger {
     std::ofstream stream_;
     void quoted(const char* value);
@@ -11,4 +11,3 @@ public:
                 const char* reason="");
     void flush();
 };
-}

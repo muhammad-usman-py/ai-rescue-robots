@@ -1,3 +1,23 @@
+# Simplification verified on 23 November 2026
+
+The project enums were replaced by named integer constants and int fields.
+Custom and anonymous namespace blocks were removed from src/ and the C++ tests.
+The loader uses explicit text comparisons; output helpers have distinct names.
+No comments or decorative menus were added to the C++ files.
+
+- Direct non-CMake `g++ -std=c++17 src/*.cpp -o rescue_sim` build passed.
+- The final strict C++17 build passed with -Wall -Wextra -Wpedantic -Werror.
+- 9,506 C++ assertions, all 20 regression scenarios and 25 malformed inputs passed.
+- Missing-file, command-line, interactive-equivalence and partial-quit checks passed.
+- Both old and new executables ran all 20 valid scenarios. Event logs and final
+  states matched byte for byte; summary values matched except measured runtime.
+- Supplied case: 60/60 completed in 250 ticks. Stress case: 120/120 in 500 ticks.
+- No enum or namespace declarations remain in src/ or tests/test_core.cpp.
+- Windows/MSVC and CMake were not tested here. The earlier sanitizer results below
+  are historical checks; sanitizers were not rerun for this syntax-only update.
+
+See SIMPLIFIED_GUIDE.md for each file and direct Windows/Linux build instructions.
+
 # Verification on 17 November 2026
 
 ## Passed

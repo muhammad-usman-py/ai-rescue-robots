@@ -8,8 +8,7 @@
 #include <cctype>
 #include <cstdio>
 #include <stdexcept>
-namespace rescue {
-namespace {
+
 class Reader {
     std::ifstream input_;
     char line_[4096] = {};
@@ -71,9 +70,39 @@ public:
         if(std::strlen(token[field])>=TEXT_CAPACITY) fail("name exceeds 127 bytes");
         std::strcpy(target,token[field]);
     }
-    template<class T> T enumeration(int field,int choices) const {
-        for(int i=0;i<choices;++i) if(std::strcmp(token[field],name(static_cast<T>(i)))==0) return static_cast<T>(i);
-        fail("unknown type, capability, category, or event");
+    int readLocationType(int field) const {
+        if (std::strcmp(token[field], "JUNCTION") == 0) return LOCATION_JUNCTION;
+        if (std::strcmp(token[field], "BUILDING") == 0) return LOCATION_BUILDING;
+        if (std::strcmp(token[field], "HOSPITAL") == 0) return LOCATION_HOSPITAL;
+        if (std::strcmp(token[field], "DEPOT") == 0) return LOCATION_DEPOT;
+        if (std::strcmp(token[field], "CHARGING") == 0) return LOCATION_CHARGING;
+        if (std::strcmp(token[field], "COMMAND") == 0) return LOCATION_COMMAND;
+        fail("unknown LocationType value");
+    }
+    int readCapability(int field) const {
+        if (std::strcmp(token[field], "MEDICAL") == 0) return CAPABILITY_MEDICAL;
+        if (std::strcmp(token[field], "FIRE") == 0) return CAPABILITY_FIRE;
+        if (std::strcmp(token[field], "SUPPLY") == 0) return CAPABILITY_SUPPLY;
+        if (std::strcmp(token[field], "SEARCH") == 0) return CAPABILITY_SEARCH;
+        if (std::strcmp(token[field], "GENERAL") == 0) return CAPABILITY_GENERAL;
+        fail("unknown Capability value");
+    }
+    int readCategory(int field) const {
+        if (std::strcmp(token[field], "MEDICAL") == 0) return CATEGORY_MEDICAL;
+        if (std::strcmp(token[field], "FIRE") == 0) return CATEGORY_FIRE;
+        if (std::strcmp(token[field], "SUPPLY") == 0) return CATEGORY_SUPPLY;
+        if (std::strcmp(token[field], "SEARCH") == 0) return CATEGORY_SEARCH;
+        fail("unknown Category value");
+    }
+    int readEventType(int field) const {
+        if (std::strcmp(token[field], "BLOCK") == 0) return EVENT_BLOCK;
+        if (std::strcmp(token[field], "UNBLOCK") == 0) return EVENT_UNBLOCK;
+        if (std::strcmp(token[field], "STATION_DOWN") == 0) return EVENT_STATION_DOWN;
+        if (std::strcmp(token[field], "STATION_UP") == 0) return EVENT_STATION_UP;
+        if (std::strcmp(token[field], "SET_URGENCY") == 0) return EVENT_SET_URGENCY;
+        if (std::strcmp(token[field], "ROBOT_OFFLINE") == 0) return EVENT_ROBOT_OFFLINE;
+        if (std::strcmp(token[field], "ROBOT_ONLINE") == 0) return EVENT_ROBOT_ONLINE;
+        fail("unknown EventType value");
     }
 };
 int location(Reader& rd,const Environment& e,int rawId) {
@@ -81,10 +110,10 @@ int location(Reader& rd,const Environment& e,int rawId) {
     if(index==NO_INDEX) rd.fail("reference to unknown location ID");
     return index;
 }
-}
+
 void ScenarioLoader::load(const char* path,Scenario& target) const {
     Reader rd(path);
-    Scenario s; // Commit to target only after every check and allocation succeeds.
+    Scenario s; 
     rd.require(2);
     if(std::strcmp(rd.token[0],"SCENARIO")!=0) rd.fail("expected SCENARIO name");
     rd.text(1,s.name);
@@ -113,7 +142,7 @@ void ScenarioLoader::load(const char* path,Scenario& target) const {
         int id=rd.integer(0,1,INT_MAX);
         if(e.findLocationIndex(id)!=NO_INDEX) rd.fail("duplicate location ID");
         e.locations[i].id=id; rd.text(1,e.locations[i].name);
-        e.locations[i].type=rd.enumeration<LocationType>(2,6);
+        e.locations[i].type=rd.readLocationType(2);
     }
     e.connections.reset(rd.section("CONNECTIONS",0,20000));
     for(int i=0;i<e.connections.size();++i) {
@@ -134,7 +163,7 @@ void ScenarioLoader::load(const char* path,Scenario& target) const {
         int id=rd.integer(0,1,INT_MAX);
         if(s.findRobotIndex(id)!=NO_INDEX) rd.fail("duplicate robot ID");
         robot.id=id; robot.locationIndex=location(rd,e,rd.integer(1,1,INT_MAX));
-        robot.capability=rd.enumeration<Capability>(2,5);
+        robot.capability=rd.readCapability(2);
         robot.maxBattery=rd.number(3,1e-6,1e9);
         robot.battery=rd.number(4,0,robot.maxBattery);
     }
@@ -145,7 +174,7 @@ void ScenarioLoader::load(const char* path,Scenario& target) const {
         if(s.findRequestIndex(id)!=NO_INDEX) rd.fail("duplicate request ID");
         q.id=id; q.reportTime=rd.integer(1,0,s.parameters.maxSteps-1);
         q.locationIndex=location(rd,e,rd.integer(2,1,INT_MAX));
-        q.category=rd.enumeration<Category>(3,4); q.urgency=rd.integer(4,1,5);
+        q.category=rd.readCategory(3); q.urgency=rd.integer(4,1,5);
         q.durationSteps=rd.integer(5,1,1000000); q.workStepsRemaining=q.durationSteps; q.fileOrder=i;
     }
     s.events.reset(rd.section("EVENTS",0,20000));
@@ -153,17 +182,17 @@ void ScenarioLoader::load(const char* path,Scenario& target) const {
         if(!rd.next()) rd.fail("missing event record");
         if(rd.count!=3 && rd.count!=4) rd.fail("wrong event field count");
         Event& ev=s.events[i]; ev.fileOrder=i;
-        ev.time=rd.integer(0,0,s.parameters.maxSteps-1); ev.type=rd.enumeration<EventType>(1,7);
-        if(rd.count!=(ev.type==EventType::SetUrgency?4:3)) rd.fail("wrong event field count");
+        ev.time=rd.integer(0,0,s.parameters.maxSteps-1); ev.type=rd.readEventType(1);
+        if(rd.count!=(ev.type==EVENT_SET_URGENCY?4:3)) rd.fail("wrong event field count");
         int raw=rd.integer(2,1,INT_MAX);
         switch(ev.type) {
-        case EventType::Block: case EventType::Unblock: ev.targetIndex=e.findConnectionIndex(raw); break;
-        case EventType::StationDown: case EventType::StationUp:
+        case EVENT_BLOCK: case EVENT_UNBLOCK: ev.targetIndex=e.findConnectionIndex(raw); break;
+        case EVENT_STATION_DOWN: case EVENT_STATION_UP:
             ev.targetIndex=location(rd,e,raw);
-            if(e.locations[ev.targetIndex].type!=LocationType::Charging) rd.fail("station event must target CHARGING location");
+            if(e.locations[ev.targetIndex].type!=LOCATION_CHARGING) rd.fail("station event must target CHARGING location");
             break;
-        case EventType::RobotOffline: case EventType::RobotOnline: ev.targetIndex=s.findRobotIndex(raw); break;
-        case EventType::SetUrgency:
+        case EVENT_ROBOT_OFFLINE: case EVENT_ROBOT_ONLINE: ev.targetIndex=s.findRobotIndex(raw); break;
+        case EVENT_SET_URGENCY:
             ev.targetIndex=s.findRequestIndex(raw); ev.value=rd.integer(3,1,5); break;
         }
         if(ev.targetIndex==NO_INDEX) rd.fail("event references unknown ID");
@@ -172,5 +201,4 @@ void ScenarioLoader::load(const char* path,Scenario& target) const {
     if(std::strcmp(rd.token[0],"END")!=0) rd.fail("expected END / section count mismatch");
     if(rd.next()) rd.fail("unexpected content after END");
     e.buildAdjacency(); s.sortDueRecords(); target.swap(s);
-}
 }

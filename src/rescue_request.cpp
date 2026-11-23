@@ -1,6 +1,5 @@
 #include "rescue_request.h"
-namespace rescue {
-bool isTerminal(RequestState state) {
-    return state==RequestState::Completed || state==RequestState::Failed;
-}
+
+bool isTerminal(int state) {
+    return state==REQUEST_COMPLETED || state==REQUEST_FAILED;
 }

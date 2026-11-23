@@ -1,7 +1,6 @@
 #pragma once
 #include <stdexcept>
-namespace rescue {
-// Student-owned exact-size array. No STL container; copying ownership is forbidden.
+
 template<class T> class Array {
     T* data_ = nullptr;
     int size_ = 0;
@@ -28,4 +27,3 @@ public:
     T& operator[](int i) { return data_[i]; }
     const T& operator[](int i) const { return data_[i]; }
 };
-}

@@ -6,8 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include <cstdio>
-using namespace rescue;
-namespace {
+
 int checks=0;
 void check(bool value,const char* reason) { ++checks; if(!value) throw std::runtime_error(reason); }
 void near(double a,double b,const char* reason) { check(std::fabs(a-b)<1e-7,reason); }
@@ -22,12 +21,12 @@ void queueTests() {
     q.enqueue(11); check(q.contains(11),"reuse empty queue");
 }
 void routeTests() {
-    // Independent Floyd-Warshall oracle on deterministic generated small graphs.
+    
     unsigned seed=7;
     for(int trial=0;trial<30;++trial) {
         Environment e; const int n=8; e.locations.reset(n); e.connections.reset(20);
-        for(int i=0;i<n;++i) { e.locations[i].id=100-3*i; e.locations[i].type=LocationType::Building; }
-        e.locations[1].type=LocationType::Charging; e.locations[6].type=LocationType::Charging;
+        for(int i=0;i<n;++i) { e.locations[i].id=100-3*i; e.locations[i].type=LOCATION_BUILDING; }
+        e.locations[1].type=LOCATION_CHARGING; e.locations[6].type=LOCATION_CHARGING;
         double expected[n][n];
         for(int i=0;i<n;++i) for(int j=0;j<n;++j) expected[i][j]=i==j?0:INF;
         for(int i=0;i<20;++i) {
@@ -63,7 +62,7 @@ void routeTests() {
             double best=expected[i][1]<expected[i][6]?expected[i][1]:expected[i][6];
             check(chargers.distance[i]==best,"multi-source charger distance");
             if(best<INF) {
-                int owner=expected[i][1]<expected[i][6]?1:6; // ID at 6 is smaller on a tie.
+                int owner=expected[i][1]<expected[i][6]?1:6; 
                 check(chargers.charger[i]==owner,"charger ID tie");
             }
         }
@@ -86,11 +85,11 @@ void simulationTests() {
         char path[256]; std::snprintf(path,sizeof(path),"tests/fixtures/%s.txt",file);
         Scenario s; ScenarioLoader().load(path,s); Simulation sim(s); sim.run(); sim.checkInvariants();
         check(sim.ticks()==s.parameters.maxSteps,"full horizon"); check(!sim.step(),"no step beyond horizon");
-        if(std::strcmp(file,"no_charger")==0) check(s.requests[0].state==RequestState::Pending,"no charger must wait");
+        if(std::strcmp(file,"no_charger")==0) check(s.requests[0].state==REQUEST_PENDING,"no charger must wait");
         else if(std::strcmp(file,"horizon_pending")==0) {
-            check(s.requests[0].state==RequestState::Assigned,"unfinished assignment preserved");
+            check(s.requests[0].state==REQUEST_ASSIGNED,"unfinished assignment preserved");
             near(s.robots[0].movementCost,2,"partial edge accounting at horizon");
-        } else for(int i=0;i<s.requests.size();++i) check(s.requests[i].state==RequestState::Completed,"fixture completion");
+        } else for(int i=0;i<s.requests.size();++i) check(s.requests[i].state==REQUEST_COMPLETED,"fixture completion");
         if(std::strcmp(file,"offline_work")==0) {
             check(s.requests[0].completionTime==9,"offline work timing");
             check(s.requests[0].firstArrivalTime==1,"response time retained");
@@ -114,12 +113,12 @@ void simulationTests() {
         if(std::strcmp(file,"equal_robot_ids")==0) check(s.robots[1].workTicks==1 && s.robots[0].workTicks==0,"lowest external robot ID");
     }
 }
-}
+
 int main() {
     try {
         queueTests(); routeTests(); simulationTests();
-        check(canServe(Capability::General,Category::Fire),"GENERAL capability");
-        check(!canServe(Capability::Medical,Category::Fire),"specialist mismatch");
+        check(canServe(CAPABILITY_GENERAL,CATEGORY_FIRE),"GENERAL capability");
+        check(!canServe(CAPABILITY_MEDICAL,CATEGORY_FIRE),"specialist mismatch");
         std::cout << "PASS " << checks << " C++ assertions\n";
     } catch(const std::exception& e) { std::cerr << "FAIL: " << e.what() << '\n'; return 1; }
 }

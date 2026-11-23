@@ -17,16 +17,53 @@ The supplied scenario completes **60/60 requests over 250 ticks**. The required
 stress case completes **120/120 over 500 ticks**. These are measured results for
 these inputs, not a guarantee that arbitrary scenarios are solvable.
 
-## Build
+## Build without CMake
 
-With g++ from the repository root (Linux, or a suitable Windows compiler shell):
+Run commands from the project folder, the folder containing `src` and `data`.
+The source uses named integer constants for states and categories, with no enum
+or custom namespace declarations. Standard library names still use `std::`.
 
-```sh
-g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/*.cpp -o rescue_sim
-./rescue_sim --run data/scenario_provided.txt --output output/provided
+### Windows with Visual Studio installed
+
+Install the **Desktop development with C++** workload if the compiler is missing.
+Open **Developer Command Prompt for Visual Studio**, then:
+
+```bat
+cd /d "C:\path\to\ai-rescue-robots"
+cl /EHsc /std:c++17 src\*.cpp /Fe:rescue_sim.exe
+rescue_sim.exe --run data\scenario_provided.txt
 ```
 
-With CMake and a C++17 compiler:
+To use VS Code, run `code .` from that Developer Command Prompt. Open a new
+**Command Prompt** terminal in VS Code and use the same `cl` and run commands.
+VS Code is the editor; Visual Studio supplies the compiler. If `cl` is not
+recognized, reopen the Developer Command Prompt rather than a regular terminal.
+
+### Windows PowerShell with g++ already installed
+
+```powershell
+cd "C:\path\to\ai-rescue-robots"
+$sources = (Get-ChildItem src\*.cpp).FullName
+g++ -std=c++17 $sources -o rescue_sim.exe
+.\rescue_sim.exe --run data\scenario_provided.txt
+```
+
+### Linux or MSYS2 Bash with g++
+
+```sh
+g++ -std=c++17 src/*.cpp -o rescue_sim
+./rescue_sim --run data/scenario_provided.txt
+```
+
+Build all `src/*.cpp` files together. Do not compile just main.cpp or include
+tests/test_core.cpp in the application; that file has a separate main function.
+
+The direct GCC build and regression suite were tested on Linux. Windows/MSVC
+commands are provided for the team's machine but were not tested here.
+The simulator requires C++17 and no external C++ libraries. Python is only needed
+for the optional test/benchmark scripts.
+
+### Optional CMake build
 
 ```sh
 cmake -S . -B build
@@ -34,23 +71,8 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Linux/single-configuration executable: `./build/rescue_sim`.
-Windows/Visual Studio multi-configuration executable:
-
-```powershell
-.\build\Release\rescue_sim.exe --run data/scenario_provided.txt --output output/provided
-```
-
-In Visual Studio, use **Open a local folder** with the C++ and CMake components
-installed. For a manually created console project, add **all files from src/**;
-do not add tests/test_core.cpp to that same executable because it has its own
-main function. Use the repository root as working directory or use absolute
-scenario/output paths. VS Code also needs a configured C++ compiler.
-
-GCC 14.2 on Linux was tested. CMake and Windows/MSVC were not available in the
-execution environment; those build paths are supplied but not locally verified.
-The simulator needs only the C++ standard library. Python 3 is optional test and
-benchmark tooling; ReportLab is optional PDF-generation tooling.
+Use `./build/rescue_sim` on Linux or `build\Release\rescue_sim.exe` with the
+Visual Studio generator. CMake is optional and was not tested in this environment.
 
 ## Commands
 
@@ -93,13 +115,14 @@ See [verification and limitations](docs/VERIFICATION.md).
 
 ## Where to start reading
 
-1. [Reverse-engineering walkthrough](docs/REVERSE_ENGINEERING.md)
-2. [File guide](docs/FILE_GUIDE.md)
-3. [Exact simulation policies](docs/DESIGN.md)
-4. [Input format and limits](docs/INPUT_FORMAT.md)
-5. [Output schema](docs/OUTPUT_FORMAT.md)
-6. [Project report](report.pdf) ([editable text](docs/REPORT.md))
-7. [Measured benchmark data](output/performance.csv)
+1. [Simplified file explanations and running guide](docs/SIMPLIFIED_GUIDE.md) ([PDF](docs/SIMPLIFIED_GUIDE.pdf))
+2. [Reverse-engineering walkthrough](docs/REVERSE_ENGINEERING.md)
+3. [File guide](docs/FILE_GUIDE.md)
+4. [Exact simulation policies](docs/DESIGN.md)
+5. [Input format and limits](docs/INPUT_FORMAT.md)
+6. [Output schema](docs/OUTPUT_FORMAT.md)
+7. [Project report](report.pdf) ([editable text](docs/REPORT.md))
+8. [Measured benchmark data](output/performance.csv)
 
 Original sources: [project brief](docs/reference/project-requirements.pdf) and
 [submitted Phase 1 report](docs/reference/phase1-submitted.docx).
