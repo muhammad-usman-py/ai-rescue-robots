@@ -261,7 +261,7 @@ void Simulation::printState(std::ostream& out) const {
             << " work_remaining=" << q.workStepsRemaining << '\n';
     }
 }
-void Simulation::checkInvariants() const {
+void Simulation::checkInvariants(){
     const Scenario& s=scenario_;
     Array<int> membership(s.requests.size());
     for(int u=0;u<5;++u) for(const PendingNode* n=pending_[u].front();n;n=n->next) {

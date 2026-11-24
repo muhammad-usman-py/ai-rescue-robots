@@ -29,6 +29,6 @@ public:
     int ticks() const { return tick_; }
     bool finished() const { return tick_>=scenario_.parameters.maxSteps; }
     void printState(std::ostream& out) const;
-    void checkInvariants() const;
+    void checkInvariants();
     void flush() { logger_.flush(); }
 };
