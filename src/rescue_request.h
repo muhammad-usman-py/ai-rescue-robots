@@ -1,7 +1,8 @@
 #pragma once
 #include "types.h"
 
-struct RescueRequest {
+struct RescueRequest 
+{
     int id=0, reportTime=0, locationIndex=NO_INDEX;
     int category=CATEGORY_MEDICAL;
     int urgency=1, durationSteps=0, fileOrder=0;
