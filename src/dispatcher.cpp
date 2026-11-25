@@ -9,6 +9,10 @@ void Dispatcher::installRoute(Robot& r,const Environment& e,int target,const Rou
 void Dispatcher::assign(Scenario& s,PendingQueue (&queues)[5],int tick,
                         const RouteMap& chargers,EventLogger& log) const {
     bool pending=false;
+
+
+
+    
     for(int i=0;i<5;++i) if(queues[i].front()!=nullptr) pending=true;
     if(!pending) return;
     Array<RouteMap> paths(s.robots.size());
