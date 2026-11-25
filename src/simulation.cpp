@@ -19,57 +19,91 @@ void Simulation::changeState(int ri,int next,const char* reason) {
                    scenario_.environment.locations[r.locationIndex].id,-1,robotStateName(r.state),robotStateName(next),0,r.battery,reason);
     r.state=next;
 }
-void Simulation::release(int ri,const char* reason) {
+
+//Hammad's Function to release a robot from its assigned task. It takes the index of the robot and a reason for the release as input. The function checks if the robot is currently assigned to a task, and if so, it updates the state of the associated rescue request to "pending," removes the robot's assignment, and logs the release event. The robot's route and target are also reset to indicate that it is no longer engaged in a task.
+void Simulation::release(int ri,const char* reason) 
+{
     Robot& r=scenario_.robots[ri];
-    if(r.requestIndex==NO_INDEX) return;
-    int qi=r.requestIndex; RescueRequest& q=scenario_.requests[qi];
-    logger_.record(tick_,"RELEASE",r.id,q.id,scenario_.environment.locations[q.locationIndex].id,
-                   -1,requestStateName(q.state),"PENDING",q.workStepsRemaining,r.battery,reason);
-    q.state=REQUEST_PENDING; q.assignedRobotIndex=NO_INDEX; ++q.releaseCount;
+    if(r.requestIndex==NO_INDEX) 
+      return;
+    int qi=r.requestIndex; 
+    RescueRequest& q=scenario_.requests[qi];
+    logger_.record(tick_,"RELEASE",r.id,q.id,scenario_.environment.locations[q.locationIndex].id,-1,requestStateName(q.state),"PENDING",q.workStepsRemaining,r.battery,reason);
+    q.state=REQUEST_PENDING; 
+    q.assignedRobotIndex=NO_INDEX; 
+    ++q.releaseCount;
     pending_[q.urgency-1].enqueue(qi);
-    r.requestIndex=NO_INDEX; r.routeLength=r.routePosition=0; r.targetIndex=NO_INDEX;
+    r.requestIndex=NO_INDEX; 
+    r.routeLength=r.routePosition=0; 
+    r.targetIndex=NO_INDEX;
 }
-void Simulation::applyEvent(const Event& ev) {
-    Scenario& s=scenario_; Environment& e=s.environment;
+
+//Hammad's Function to apply events to the simulation. It takes an Event object as input and modifies the state of the simulation based on the event type. The function handles different types of events, such as blocking/unblocking roads, station status changes, urgency changes for rescue requests, and robot online/offline events. It updates the relevant data structures and logs the changes made to the simulation state.
+void Simulation::applyEvent(const Event& ev) 
+{
+    Scenario& s=scenario_; 
+    Environment& e=s.environment;
     int robot=-1,request=-1,location=-1,road=-1;
-    switch(ev.type) {
-    case EVENT_BLOCK: case EVENT_UNBLOCK: {
-        Connection& c=e.connections[ev.targetIndex]; road=c.id;
+    switch(ev.type) 
+    {
+    case EVENT_BLOCK: case EVENT_UNBLOCK: 
+    {
+        Connection& c=e.connections[ev.targetIndex]; 
+        road=c.id;
         bool open=ev.type==EVENT_UNBLOCK;
-        if(c.open!=open) { c.open=open; ++e.revision; }
+        if(c.open!=open) 
+        { 
+            c.open=open; ++e.revision; 
+        }
         break;
     }
-    case EVENT_STATION_DOWN: case EVENT_STATION_UP: {
-        Location& l=e.locations[ev.targetIndex]; location=l.id;
+    case EVENT_STATION_DOWN: case EVENT_STATION_UP: 
+    {
+        Location& l=e.locations[ev.targetIndex]; 
+        location=l.id;
         bool online=ev.type==EVENT_STATION_UP;
-        if(l.stationOnline!=online) { l.stationOnline=online; ++e.revision; }
+        if(l.stationOnline!=online) 
+        { 
+            l.stationOnline=online; ++e.revision; 
+        }
         break;
     }
-    case EVENT_SET_URGENCY: {
-        RescueRequest& q=s.requests[ev.targetIndex]; request=q.id;
-        if(!isTerminal(q.state) && q.urgency!=ev.value) {
-            if(q.state==REQUEST_PENDING) {
-                if(!pending_[q.urgency-1].remove(ev.targetIndex)) throw std::logic_error("Missing pending urgency entry");
+    case EVENT_SET_URGENCY: 
+    {
+        RescueRequest& q=s.requests[ev.targetIndex]; 
+        request=q.id;
+        if(!isTerminal(q.state) && q.urgency!=ev.value) 
+        {
+            if(q.state==REQUEST_PENDING) 
+            {
+                if(!pending_[q.urgency-1].remove(ev.targetIndex)) 
+                {
+                    throw std::logic_error("Missing pending urgency entry");
+                }
                 pending_[ev.value-1].enqueue(ev.targetIndex);
             }
             q.urgency=ev.value;
         }
         break;
     }
-    case EVENT_ROBOT_OFFLINE: {
-        Robot& r=s.robots[ev.targetIndex]; robot=r.id;
-        if(r.state!=ROBOT_OFFLINE) {
+    case EVENT_ROBOT_OFFLINE: 
+    {
+        Robot& r=s.robots[ev.targetIndex]; 
+        robot=r.id;
+        if(r.state!=ROBOT_OFFLINE) 
+        {
             release(ev.targetIndex,"robot offline; completed work retained");
-            r.routeLength=r.routePosition=0; r.targetIndex=NO_INDEX;
+            r.routeLength=r.routePosition=0; 
+            r.targetIndex=NO_INDEX;
             changeState(ev.targetIndex,ROBOT_OFFLINE,"scheduled offline event");
         }
         break;
     }
-    case EVENT_ROBOT_ONLINE: {
+    case EVENT_ROBOT_ONLINE: 
+    {
         Robot& r=s.robots[ev.targetIndex]; robot=r.id;
         if(r.state==ROBOT_OFFLINE)
-            changeState(ev.targetIndex,r.currentRoadIndex==NO_INDEX?ROBOT_AVAILABLE:ROBOT_RETURNING,
-                        "online; finish retained crossing without old assignment");
+            changeState(ev.targetIndex,r.currentRoadIndex==NO_INDEX?ROBOT_AVAILABLE:ROBOT_RETURNING,"online; finish retained crossing without old assignment");
         break;
     }
     }
@@ -122,18 +156,30 @@ void Simulation::sendToCharger(int ri) {
     changeState(ri,ROBOT_RETURNING,"seek closest operating charger");
     logger_.record(tick_,"CHARGER_ROUTE",r.id,-1,e.locations[target].id,-1,"","",distance,r.battery,"minimum cost then station ID");
 }
-void Simulation::arrive(int ri) {
-    Scenario& s=scenario_; Robot& r=s.robots[ri]; Environment& e=s.environment;
-    if(r.requestIndex!=NO_INDEX && r.locationIndex==s.requests[r.requestIndex].locationIndex) {
+
+//Hammad's Function to handle the arrival of a robot at its target location. It takes the index of the robot as input and checks if the robot has reached its assigned rescue request location or a charging station. If the robot has arrived at a rescue request location, it updates the state of the request to "in progress" and logs the event. If the robot has arrived at a charging station, it changes the robot's state to "recharging." If the robot has completed its travel without an assigned task, it changes its state to "available."
+void Simulation::arrive(int ri) 
+{
+    Scenario& s=scenario_; 
+    Robot& r=s.robots[ri]; 
+    Environment& e=s.environment;
+    if(r.requestIndex!=NO_INDEX && r.locationIndex==s.requests[r.requestIndex].locationIndex) 
+    {
         RescueRequest& q=s.requests[r.requestIndex];
-        if(q.firstArrivalTime==NO_INDEX) q.firstArrivalTime=tick_;
-        logger_.record(tick_,"TASK_START",r.id,q.id,e.locations[r.locationIndex].id,-1,
-                       requestStateName(q.state),"IN_PROGRESS",q.workStepsRemaining,r.battery,"work begins on following tick");
-        q.state=REQUEST_IN_PROGRESS; changeState(ri,ROBOT_PERFORMING,"at request location");
-    } else if(r.requestIndex==NO_INDEX && r.locationIndex==r.targetIndex &&
-              e.locations[r.locationIndex].type==LOCATION_CHARGING && e.locations[r.locationIndex].stationOnline) {
+        if(q.firstArrivalTime==NO_INDEX) 
+        {
+            q.firstArrivalTime=tick_;
+        }
+        logger_.record(tick_,"TASK_START",r.id,q.id,e.locations[r.locationIndex].id,-1,requestStateName(q.state),"IN_PROGRESS",q.workStepsRemaining,r.battery,"work begins on following tick");
+        q.state=REQUEST_IN_PROGRESS; 
+        changeState(ri,ROBOT_PERFORMING,"at request location");
+    } 
+    else if(r.requestIndex==NO_INDEX && r.locationIndex==r.targetIndex &&e.locations[r.locationIndex].type==LOCATION_CHARGING && e.locations[r.locationIndex].stationOnline) 
+    {
         changeState(ri,ROBOT_RECHARGING,"arrived at charger; recharge next tick");
-    } else if(r.requestIndex==NO_INDEX && r.targetIndex==NO_INDEX) {
+    } 
+    else if(r.requestIndex==NO_INDEX && r.targetIndex==NO_INDEX)
+    {
         changeState(ri,ROBOT_AVAILABLE,"finished crossing after online recovery");
     }
 }
