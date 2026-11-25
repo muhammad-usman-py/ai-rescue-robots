@@ -19,16 +19,16 @@ void Scenario::swap(Scenario& other) noexcept {
 int Scenario::findRobotIndex(int id) const {
     for(int i=0;i<robots.size();++i) {
         if(robots[i].id==id) {
-            return i
-        };
+            return i;
+        }
     }
     return NO_INDEX;
 }
 int Scenario::findRequestIndex(int id) const {
     for(int i=0;i<requests.size();++i) {
         if(requests[i].id==id) {
-            return i
-        };
+            return i;
+        }
     }
     return NO_INDEX;
 }

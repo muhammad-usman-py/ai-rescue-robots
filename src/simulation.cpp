@@ -359,7 +359,7 @@ bool Simulation::step() {
         if(s.robots[i].state==ROBOT_AVAILABLE)
             sendToCharger(i);
     checkInvariants();
-    logger_.record(tick_,"TICK_END");
+    logger_.record(tick_, "TICK_END");
     ++tick_;
     if(finished()) {
         logger_.record(tick_,"HORIZON",-1,-1,-1,-1,"","",tick_,-1,"unfinished requests remain unresolved");
@@ -378,19 +378,21 @@ void Simulation::printState(ostream& out) const {
     out << "NEXT_TICK " << tick_ << " / " << s.parameters.maxSteps << '\n';
     s.environment.print(out);
     out << "ROBOTS " << s.robots.size() << '\n';
-    for(int i=0;i<s.robots.size();++i) {
-        const Robot& r=s.robots[i];
+
+    for (int i = 0; i < s.robots.size(); ++i) {
+        const Robot& r = s.robots[i];
         out << r.id << ' ' << robotStateName(r.state) << " location=" << s.environment.locations[r.locationIndex].id
             << " battery=" << r.battery << '/' << r.maxBattery
-            << " request=" << (r.requestIndex<0?-1:s.requests[r.requestIndex].id)
-            << " road=" << (r.currentRoadIndex<0?-1:s.environment.connections[r.currentRoadIndex].id)
+            << " request=" << (r.requestIndex < 0 ? -1 : s.requests[r.requestIndex].id)
+            << " road=" << (r.currentRoadIndex < 0 ? -1 : s.environment.connections[r.currentRoadIndex].id)
             << " remaining_edge_cost=" << r.edgeCostRemaining << '\n';
     }
+
     out << "REQUESTS " << s.requests.size() << '\n';
-    for(int i=0;i<s.requests.size();++i) {
-        const RescueRequest& q=s.requests[i];
+    for (int i = 0; i < s.requests.size(); ++i) {
+        const RescueRequest& q = s.requests[i];
         out << q.id << ' ' << requestStateName(q.state) << " urgency=" << q.urgency
-            << " robot=" << (q.assignedRobotIndex<0?-1:s.robots[q.assignedRobotIndex].id)
+            << " robot=" << (q.assignedRobotIndex < 0 ? -1 : s.robots[q.assignedRobotIndex].id)
             << " work_remaining=" << q.workStepsRemaining << '\n';
     }
 }
