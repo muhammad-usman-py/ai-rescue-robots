@@ -40,12 +40,13 @@ void Dispatcher::assign(Scenario& s,PendingQueue (&queues)[5],int tick,const Rou
             RescueRequest& q=s.requests[qi]; // Get the actual request object
             int best=NO_INDEX, candidates=0;
             double bestCost=INF;
-            for(int i=0;i<s.robots.size();++i) 
+            for(int i=0;i<s.robots.size();++i) // Traverse through all robots
             {
                 Robot& r=s.robots[i];
-                if(r.state!=ROBOT_AVAILABLE || !canServe(r.capability,q.category)) 
+                if(r.state!=ROBOT_AVAILABLE || !canServe(r.capability,q.category)) // if robot is not available or cannot serve the request based on capability and category, skip to next robot
                   continue;
 
+                // Calculate the cost of sending this robot to the request location
                 double cost=paths[i].distance[q.locationIndex];
                 double reserve=chargers.distance[q.locationIndex];
                 if(cost>=INF || reserve>=INF) 
