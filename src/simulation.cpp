@@ -25,14 +25,17 @@ void Simulation::changeState(int ri,int next,const char* reason) {
     r.state=next;
 }
 
+// Hammad's Function (Release a robot from its assigned request and return it to the pending queue)
 void Simulation::release(int ri,const char* reason) {
-    Robot& r=scenario_.robots[ri];
-    if(r.requestIndex==NO_INDEX)
+    Robot& r=scenario_.robots[ri]; // get the robot(whose request is to be released) from the scenario
+    if(r.requestIndex==NO_INDEX) // if the robot has no request then no need to release
         return;
-    int qi=r.requestIndex;
-    RescueRequest& q=scenario_.requests[qi];
+    int qi=r.requestIndex; // get the request index
+    RescueRequest& q=scenario_.requests[qi]; // get the actual request
+    // Log the release
     logger_.record(tick_,"RELEASE",r.id,q.id,scenario_.environment.locations[q.locationIndex].id,-1,
         requestStateName(q.state),"PENDING",q.workStepsRemaining,r.battery,reason);
+    // Change the robots and request parameters
     q.state=REQUEST_PENDING;
     q.assignedRobotIndex=NO_INDEX;
     ++q.releaseCount;
@@ -42,7 +45,7 @@ void Simulation::release(int ri,const char* reason) {
     r.targetIndex=NO_INDEX;
 }
 
-// Hammad's Function
+// Hammad's Function (Apply events)
 void Simulation::applyEvent(const Event& ev) {
     Scenario& s=scenario_;
     Environment& e=s.environment;
@@ -187,13 +190,15 @@ void Simulation::sendToCharger(int ri) {
         "minimum cost then station ID");
 }
 
+// Hammad's Function (Arrive at the target location and perform the necessary actions based on the robot's state and request)
 void Simulation::arrive(int ri) {
-    Scenario& s=scenario_;
-    Robot& r=s.robots[ri];
-    Environment& e=s.environment;
+    Scenario& s=scenario_; // get the scenario
+    Robot& r=s.robots[ri]; // get the robot that has arrived
+    Environment& e=s.environment; // get the environment
+    // If the robot has an assigned request and has arrived at request location
     if(r.requestIndex!=NO_INDEX && r.locationIndex==s.requests[r.requestIndex].locationIndex) {
-        RescueRequest& q=s.requests[r.requestIndex];
-        if(q.firstArrivalTime==NO_INDEX) {
+        RescueRequest& q=s.requests[r.requestIndex]; // Get the actual request
+        if(q.firstArrivalTime==NO_INDEX) { // record first arrival time(tick)
             q.firstArrivalTime=tick_;
         }
         logger_.record(tick_,"TASK_START",r.id,q.id,e.locations[r.locationIndex].id,-1,
@@ -201,9 +206,11 @@ void Simulation::arrive(int ri) {
             "work begins on following tick");
         q.state=REQUEST_IN_PROGRESS;
         changeState(ri,ROBOT_PERFORMING,"at request location");
+    // If robot has no assigned request and has reached its target and the target location is charging station and the charging station is online
     } else if(r.requestIndex==NO_INDEX && r.locationIndex==r.targetIndex &&
               e.locations[r.locationIndex].type==LOCATION_CHARGING && e.locations[r.locationIndex].stationOnline) {
         changeState(ri,ROBOT_RECHARGING,"arrived at charger; recharge next tick");
+    // If the robot has no assigned request and has no target
     } else if(r.requestIndex==NO_INDEX && r.targetIndex==NO_INDEX) {
         changeState(ri,ROBOT_AVAILABLE,"finished crossing after online recovery");
     }
