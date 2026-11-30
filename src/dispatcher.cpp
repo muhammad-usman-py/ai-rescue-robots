@@ -47,25 +47,29 @@ void Dispatcher::assign(Scenario& s,PendingQueue (&queues)[5],int tick,const Rou
                   continue;
 
                 // Calculate the cost of sending this robot to the request location
-                double cost=paths[i].distance[q.locationIndex];
-                double reserve=chargers.distance[q.locationIndex];
-                if(cost>=INF || reserve>=INF) 
+                double cost=paths[i].distance[q.locationIndex]; // shortest distane of robot to target location
+                double reserve=chargers.distance[q.locationIndex]; // shortest distance between charger and target location
+                if(cost>=INF || reserve>=INF) // if location is unreachable or charger is unreachable, skip to next robot
                   continue;
+                  // needed = battery needed to reach + needed to work
                 double needed=(cost+reserve)*s.parameters.batteryPerCostUnit+q.workStepsRemaining*s.parameters.batteryPerWorkStep;
                 if(needed>r.battery+EPS) 
                   continue;
                 ++candidates;
+                // Determine which robot is best candidate (incase of tie choose smaller id robot)
                 if(best==NO_INDEX || cost<bestCost || (cost==bestCost && r.id<s.robots[best].id)) 
                 {
                     best=i; 
                     bestCost=cost;
                 }
             }
+            // If no robot qualifies
             if(best==NO_INDEX) 
             {
                 log.record(tick,"WAIT_REQUEST",-1,q.id,s.environment.locations[q.locationIndex].id,-1,"PENDING","PENDING",0,-1,"no idle capable reachable energy-feasible robot");
                 continue;
             }
+            // Assign the best robot to the request
             Robot& r=s.robots[best];
             installRoute(r,s.environment,q.locationIndex,paths[best]);
             if(!queues[urgency].remove(qi)) 
