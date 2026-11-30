@@ -42,71 +42,75 @@ void Simulation::release(int ri,const char* reason) {
     r.targetIndex=NO_INDEX;
 }
 
+// Hammad's Function
 void Simulation::applyEvent(const Event& ev) {
     Scenario& s=scenario_;
     Environment& e=s.environment;
     int robot=-1,request=-1,location=-1,road=-1;
     switch(ev.type) {
+        // If event is block or unblock:
         case EVENT_BLOCK:
         case EVENT_UNBLOCK: {
-            Connection& c=e.connections[ev.targetIndex];
-            road=c.id;
-            bool open=ev.type==EVENT_UNBLOCK;
-            if(c.open!=open) {
-                c.open=open;
+            Connection& c=e.connections[ev.targetIndex]; // get the road where the event is applied
+            road=c.id; // get the road id
+            bool open=ev.type==EVENT_UNBLOCK; // determine if the road is being opened or closed
+            if(c.open!=open) { // Incase of any revisions (current road state differes from the event state)
+                c.open=open; // Change the road state to the event state
                 ++e.revision;
             }
             break;
         }
-
+        // If event is station down or station up:
         case EVENT_STATION_DOWN:
         case EVENT_STATION_UP: {
-            Location& l=e.locations[ev.targetIndex];
-            location=l.id;
-            bool online=ev.type==EVENT_STATION_UP;
-            if(l.stationOnline!=online) {
+            Location& l=e.locations[ev.targetIndex]; // get the station where the event is applied
+            location=l.id; // get the station id
+            bool online=ev.type==EVENT_STATION_UP; // determine if the station is being opened or closed
+            if(l.stationOnline!=online) { // Incase of revisions update the new state
                 l.stationOnline=online;
                 ++e.revision;
             }
             break;
         }
-
+        // If we have to change the urgency of a request:
         case EVENT_SET_URGENCY: {
-            RescueRequest& q=s.requests[ev.targetIndex];
-            request=q.id;
-            if(!isTerminal(q.state) && q.urgency!=ev.value) {
-                if(q.state==REQUEST_PENDING) {
-                    if(!pending_[q.urgency-1].remove(ev.targetIndex)) {
+            RescueRequest& q=s.requests[ev.targetIndex]; // get the request where the event is applied
+            request=q.id; // get the request id
+            if(!isTerminal(q.state) && q.urgency!=ev.value) { // If the request is completed or failed or if the new urgency is same then skip
+                // If the request is pending, we need to remove it from the old urgency queue and add it to the new urgency queue
+                if(q.state==REQUEST_PENDING) { 
+                    if(!pending_[q.urgency-1].remove(ev.targetIndex)) { // remove it from old queue
                         throw logic_error("Missing pending urgency entry");
                     }
-                    pending_[ev.value-1].enqueue(ev.targetIndex);
+                    pending_[ev.value-1].enqueue(ev.targetIndex); // add it to the new queue
                 }
-                q.urgency=ev.value;
+                q.urgency=ev.value; // update the urgency of the request
             }
             break;
         }
-
+        // If we have to change the state of a robot to offline:
         case EVENT_ROBOT_OFFLINE: {
-            Robot& r=s.robots[ev.targetIndex];
-            robot=r.id;
-            if(r.state!=ROBOT_OFFLINE) {
-                release(ev.targetIndex,"robot offline; completed work retained");
-                r.routeLength=r.routePosition=0;
-                r.targetIndex=NO_INDEX;
-                changeState(ev.targetIndex,ROBOT_OFFLINE,"scheduled offline event");
+            Robot& r=s.robots[ev.targetIndex]; // get the robot where the event is applied
+            robot=r.id; // get the robot id
+            if(r.state!=ROBOT_OFFLINE) { // if robot is not already offline
+                release(ev.targetIndex,"robot offline; completed work retained"); // release the work it was assigned
+                r.routeLength=r.routePosition=0; // reset the robot route
+                r.targetIndex=NO_INDEX; // reset robot target
+                changeState(ev.targetIndex,ROBOT_OFFLINE,"scheduled offline event"); // change state from online to offline
             }
             break;
         }
-
+        // If we have to change the state of a robot to online:
         case EVENT_ROBOT_ONLINE: {
-            Robot& r=s.robots[ev.targetIndex];
-            robot=r.id;
-            if(r.state==ROBOT_OFFLINE)
+            Robot& r=s.robots[ev.targetIndex]; // get the robot where the event is applied
+            robot=r.id; // get the robot id
+            if(r.state==ROBOT_OFFLINE) // if robot is not already online simply change the state
                 changeState(ev.targetIndex,r.currentRoadIndex==NO_INDEX?ROBOT_AVAILABLE:ROBOT_RETURNING,
                     "online; finish retained crossing without old assignment");
             break;
         }
     }
+    // Log the final state of the event applied
     logger_.record(tick_,eventTypeName(ev.type),robot,request,location,road,"","",ev.value,-1,
         "scheduled event applied in file order");
 }
